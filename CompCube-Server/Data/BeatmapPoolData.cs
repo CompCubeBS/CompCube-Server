@@ -22,8 +22,23 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
 
         return true;
     }
-    
-    public List<CCBeatmapData> GetAllMapsFromActivePools() => GetFullBeatmapDataFromActivePools().Cast<CCBeatmapData>().ToList();
+
+    public List<CCBeatmapData> GetAllMapsFromActivePools()
+    {
+        using var scope = scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var pools = context.Pools.Include(p => p.Maps).Where(i => i.Active);
+        
+        var maps = new List<CCBeatmapData>();
+
+        foreach (var pool in pools)
+        {
+            maps = maps.Concat(pool.Maps.Select(i => new CCBeatmapData(i.Guid, i.Hash, i.Difficulty, i.Category, i.MaxScore, i.DurationSeconds))).ToList();
+        }
+
+        return maps;
+    }
 
     public List<CCBeatmapDataFull> GetFullBeatmapDataFromActivePools()
     {

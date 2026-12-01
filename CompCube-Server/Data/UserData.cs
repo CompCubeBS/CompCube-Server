@@ -486,6 +486,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         user.BeatKhanaId,
         $"{helper.ApiUrl}/api/user/id/{user.PlatformId}/avatar",
         GetFlairsFromModel(user.Flairs),
+        user.Permissions.ToArray(),
         user.Banned,
         user.LastPlayed,
         user.Created,
