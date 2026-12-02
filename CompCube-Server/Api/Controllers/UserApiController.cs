@@ -62,9 +62,9 @@ public class UserApiController(UserData userData, IAuditLog auditLog) : Controll
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [Authorize(Policy = "RequireAdmin")]
-    public IActionResult SetFlairs(string platformId, string flairGuids)
+    public IActionResult SetFlairs(string platformId, string? flairGuids)
     {
-        var flairs = flairGuids.Split(',');
+        var flairs = flairGuids?.Split(',');
 
         if (!userData.SetFlairs(platformId, flairs, out var assignedFlairs)) 
             return NotFound();
