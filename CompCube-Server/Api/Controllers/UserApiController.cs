@@ -1,5 +1,6 @@
 ﻿using CompCube_Models.Models.ClientData;
 using CompCube_Server.Data;
+using CompCube_Server.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ using SkiaSharp;
 namespace CompCube_Server.Api.Controllers;
 
 [ApiController]
-public class UserApiController(UserData userData) : ControllerBase
+public class UserApiController(UserData userData, IAuditLog auditLog) : ControllerBase
 {
     private static readonly HttpClient HttpClient = new();
 
@@ -47,10 +48,14 @@ public class UserApiController(UserData userData) : ControllerBase
     [Authorize(Policy = "RequireModerator")]
     public IActionResult BanUser(string platformId, bool banned = true)
     {
-        if (userData.SetBannedStatus(platformId, banned))
-            return Ok();
+        if (!userData.SetBannedStatus(platformId, banned)) 
+            return NotFound();
+        
+        var user = userData.GetFullUserProfileByPlatformId(platformId);
+            
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** banned user ***{user?.Username} ({user?.PlatformId})***");
+        return Ok();
 
-        return NotFound();
     }
 
     [HttpPatch("/api/user/id/{platformId}/flairs")]
@@ -60,11 +65,19 @@ public class UserApiController(UserData userData) : ControllerBase
     public IActionResult SetFlairs(string platformId, string flairGuids)
     {
         var flairs = flairGuids.Split(',');
+
+        if (!userData.SetFlairs(platformId, flairs, out var assignedFlairs)) 
+            return NotFound();
         
-        if (userData.SetFlairs(platformId, flairs))
-            return Ok();
+        var user = userData.GetFullUserProfileByPlatformId(platformId);
         
-        return NotFound();
+        if (assignedFlairs?.Length == 0)
+            auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** stripped ***{user?.Username} ({user?.PlatformId})*** of all flairs");
+        else
+            auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** has assigned flairs ***{string.Join(", ", user?.Flairs.Select(i => i.Name)!)}*** to ***{user?.Username} ({user?.PlatformId})***");
+            
+        return Ok();
+
     }
 
     [HttpGet("/api/user/id/{platformId}/avatar")]

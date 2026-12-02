@@ -129,7 +129,7 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
             .ToList();
     }
     
-    public void AddMap(string hash, 
+    public string AddMap(string hash, 
         string songTitle,
         string songArtist,
         string mapperName,
@@ -164,9 +164,11 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
                 .Select(i => context.Pools.FirstOrDefault(j => j.Id == i))
                 .Where(i => i != null);
 
+            var guid = Guid.NewGuid().ToString();
+            
             context.Beatmaps.Add(new Beatmap()
             {
-                Guid = Guid.NewGuid().ToString(),
+                Guid = guid,
                 Hash = hash,
                 Difficulty = difficulty,
                 Category = category,
@@ -180,6 +182,8 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
             });
 
             context.SaveChanges();
+
+            return guid;
         }
         catch (Exception ex)
         {
