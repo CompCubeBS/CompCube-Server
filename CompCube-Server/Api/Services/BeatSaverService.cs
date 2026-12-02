@@ -10,20 +10,22 @@ public class BeatSaverService(ILogger<BeatSaverService> logger)
 {
     private readonly HttpClient _httpClient = new();
     
-    public async Task<JObject> GetBeatmapFromHash(string hash)
+    public async Task<JObject?> GetBeatmapFromHash(string hash)
     {
         var response = await _httpClient.GetAsync($"https://api.beatsaver.com/maps/hash/{hash}");
-        
-        response.EnsureSuccessStatusCode();
+
+        if (response.IsSuccessStatusCode)
+            return null;
         
         return JObject.Parse(await response.Content.ReadAsStringAsync());
     }
 
-    public async Task<JObject> GetBeatmapFromKey(string key)
+    public async Task<JObject?> GetBeatmapFromKey(string key)
     {
         var response = await _httpClient.GetAsync($"https://api.beatsaver.com/maps/id/{key}");
         
-        response.EnsureSuccessStatusCode();
+        if (response.IsSuccessStatusCode)
+            return null;
 
         return JObject.Parse(await response.Content.ReadAsStringAsync());
     }

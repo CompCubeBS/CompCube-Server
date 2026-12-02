@@ -1,6 +1,7 @@
 ﻿using CompCube_Models.Models.Map;
 using CompCube_Server.Api.BeatSaver;
 using CompCube_Server.Data;
+using CompCube_Server.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,7 @@ using Newtonsoft.Json.Linq;
 namespace CompCube_Server.Api.Controllers;
 
 [ApiController]
-public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService beatSaver) : ControllerBase
+public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService beatSaver, IAuditLog auditLog) : ControllerBase
 {
     [HttpGet("/api/maps/hashes")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -79,8 +80,10 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
         var coverUrl = beatmap["versions"]![0]!.Value<string>("coverURL")!;
         var mapper = beatmap["metadata"]!.Value<string>("levelAuthorName")!;
         
-        beatmapPoolData.AddMap(hash, songTitle, songArtist, mapper, coverUrl, difficultyType, categoryType, maxScore, seconds, poolIds.Split(",").Select(i => int.Parse(i)).ToArray());
+        var guid = beatmapPoolData.AddMap(hash, songTitle, songArtist, mapper, coverUrl, difficultyType, categoryType, maxScore, seconds, poolIds.Split(",").Select(i => int.Parse(i)).ToArray());
 
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** forcefully added beatmap ***{key} ({guid})*** to pools {poolIds}");
+        
         return Ok();
     }
 
@@ -92,6 +95,8 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
     {
         if (!beatmapPoolData.SetPoolActiveState(id, active))
             return BadRequest();
+        
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** set pool ***{id}*** {(active ? "active" : "inactive")}");
 
         return Ok();
     }
@@ -116,13 +121,18 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
         
         var beatmap = await beatSaver.GetBeatmapFromHash(hash);
         
+        if (beatmap is null)
+            return NotFound();
+        
         var songArtist = beatmap["metadata"]!.Value<string>("songAuthorName")!;
         var songTitle = beatmap["metadata"]!.Value<string>("songName")!;
         var coverUrl = beatmap["versions"]![0]!.Value<string>("coverURL")!;
         var mapper = beatmap["metadata"]!.Value<string>("levelAuthorName")!;
 
-        beatmapPoolData.AddMap(hash, songTitle, songArtist, mapper, coverUrl, difficultyType, categoryType, maxScore, durationSeconds, poolIds.Split(",").Select(i => int.Parse(i)).ToArray());
+        var guid = beatmapPoolData.AddMap(hash, songTitle, songArtist, mapper, coverUrl, difficultyType, categoryType, maxScore, durationSeconds, poolIds.Split(",").Select(i => int.Parse(i)).ToArray());
 
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** forcefully added beatmap ***{songTitle} ({guid})*** to pools {poolIds}");
+        
         return Ok();
     }
 }
