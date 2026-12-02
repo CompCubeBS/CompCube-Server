@@ -20,7 +20,7 @@ public class UserFlairController(UserFlairData flairData, IAuditLog auditLog) : 
     {
         var flair = flairData.CreateFlair(name, color, permissions.Split(','));
         
-        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** created flair ***{flair.Name}***");
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** created flair ***{flair.Name} ({flair.Guid})***");
         
         return Ok(flair);
     }
@@ -38,7 +38,7 @@ public class UserFlairController(UserFlairData flairData, IAuditLog auditLog) : 
         {
             var flair = flairData.GetAllFlairs().Single(i => i.Guid == guid);
 
-            var logString = $"***{User.Claims.First(i => i.Type == "username")}*** updated flair ***{flair.Name}***:";
+            var logString = $"***{User.Claims.First(i => i.Type == "username").Value}*** updated flair ***{flair.Name}***:";
             
             if (name != null)
                 logString += $"\n   With name: {name}";
@@ -65,7 +65,7 @@ public class UserFlairController(UserFlairData flairData, IAuditLog auditLog) : 
         {
             var flair = flairData.GetAllFlairs().Single(i => i.Guid == guid);
             
-            auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** deleted flair ***{flair.Name}***");
+            auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** deleted flair ***{flair.Name}***");
             return Ok();
         }
 

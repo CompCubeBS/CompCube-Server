@@ -30,7 +30,7 @@ public class MapQueueApiController(BeatmapPoolData beatmapPoolData, IAuditLog au
         
         beatmapPoolData.AssignPoolToMap(guid, poolNum);
         
-        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** assigned beatmap ***{map.SongTitle} ({guid})*** to pool {poolNum}");
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** assigned beatmap ***{map.SongTitle} ({guid})*** to pool {poolNum}");
         return Ok();
     }
 }

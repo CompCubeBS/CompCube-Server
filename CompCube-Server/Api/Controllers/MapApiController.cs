@@ -82,7 +82,7 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
         
         var guid = beatmapPoolData.AddMap(hash, songTitle, songArtist, mapper, coverUrl, difficultyType, categoryType, maxScore, seconds, poolIds.Split(",").Select(i => int.Parse(i)).ToArray());
 
-        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** forcefully added beatmap ***{key} ({guid})*** to pools {poolIds}");
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** forcefully added beatmap ***{key} ({guid})*** to pools {poolIds}");
         
         return Ok();
     }
@@ -131,7 +131,7 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
 
         var guid = beatmapPoolData.AddMap(hash, songTitle, songArtist, mapper, coverUrl, difficultyType, categoryType, maxScore, durationSeconds, poolIds.Split(",").Select(i => int.Parse(i)).ToArray());
 
-        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** forcefully added beatmap ***{songTitle} ({guid})*** to pools {poolIds}");
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** forcefully added beatmap ***{songTitle} ({guid})*** to pools {poolIds}");
         
         return Ok();
     }

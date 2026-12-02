@@ -53,7 +53,7 @@ public class UserApiController(UserData userData, IAuditLog auditLog) : Controll
         
         var user = userData.GetFullUserProfileByPlatformId(platformId);
             
-        auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** banned user ***{user?.Username} ({user?.PlatformId})***");
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** banned user ***{user?.Username} ({user?.PlatformId})***");
         return Ok();
 
     }
@@ -72,9 +72,9 @@ public class UserApiController(UserData userData, IAuditLog auditLog) : Controll
         var user = userData.GetFullUserProfileByPlatformId(platformId);
         
         if (assignedFlairs?.Length == 0)
-            auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** stripped ***{user?.Username} ({user?.PlatformId})*** of all flairs");
+            auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** stripped ***{user?.Username} ({user?.PlatformId})*** of all flairs");
         else
-            auditLog.Log($"***{User.Claims.First(i => i.Type == "username")}*** has assigned flairs ***{string.Join(", ", user?.Flairs.Select(i => i.Name)!)}*** to ***{user?.Username} ({user?.PlatformId})***");
+            auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** has assigned flairs ***{string.Join(", ", user?.Flairs.Select(i => i.Name)!)}*** to ***{user?.Username} ({user?.PlatformId})***");
             
         return Ok();
 
