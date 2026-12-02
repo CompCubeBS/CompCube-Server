@@ -157,6 +157,12 @@ public class Program
         services.AddSingleton<BeatKhanaService>();
         
         services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
+        
+        if (_useDiscordIntegration)
+            services.AddSingleton<IAuditLog, AuditLog>();
+        else
+            services.AddSingleton<IAuditLog, DummyAuditLog>();
+        
 
         if (!_useDiscordIntegration) 
             return;

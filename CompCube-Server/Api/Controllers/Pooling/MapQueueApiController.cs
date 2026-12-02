@@ -1,13 +1,14 @@
 ﻿using CompCube_Models.Models.Map;
 using CompCube_Server.Data;
 using CompCube_Server.Discord;
+using CompCube_Server.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CompCube_Server.Api.Controllers.Pooling;
 
 [ApiController]
-public class MapQueueApiController(BeatmapPoolData beatmapPoolData) : ControllerBase
+public class MapQueueApiController(BeatmapPoolData beatmapPoolData, IAuditLog auditLog) : ControllerBase
 {
     [HttpGet("/api/queue/qualified")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -28,7 +29,8 @@ public class MapQueueApiController(BeatmapPoolData beatmapPoolData) : Controller
             return NotFound();
         
         beatmapPoolData.AssignPoolToMap(guid, poolNum);
-
+        
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** assigned beatmap ***{map.SongTitle} ({guid})*** to pool {poolNum}");
         return Ok();
     }
 }

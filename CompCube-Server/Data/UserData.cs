@@ -372,7 +372,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         }
     }
 
-    public bool SetFlairs(string platformId, string[] flairGuids)
+    public bool SetFlairs(string platformId, string[] flairGuids, out Flair[]? assignedFlairs)
     {
         using var scope = scopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -380,16 +380,25 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         var flairs = context.UserFlairs.Where(i => flairGuids.Contains(i.Guid)).ToArray();
         
         if (flairs.Length != flairGuids.Length)
+        {
+            assignedFlairs = null;
             return false;
+        }
         
         var user = context.Users.FirstOrDefault(i => i.PlatformId == platformId);
 
         if (user == null)
+        {
+            assignedFlairs = null;
             return false;
+        }
 
         user.Flairs = flairs.ToList();
 
         context.SaveChanges();
+        
+        assignedFlairs = GetFlairsFromModel(user.Flairs);
+        
         return true;
     }
 
