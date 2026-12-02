@@ -53,7 +53,7 @@ public class UserApiController(UserData userData, IAuditLog auditLog) : Controll
         
         var user = userData.GetFullUserProfileByPlatformId(platformId);
             
-        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** banned user ***{user?.Username} ({user?.PlatformId})***");
+        auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** {(banned ? "" : "un")}banned user ***{user?.Username} ({user?.PlatformId})***");
         return Ok();
 
     }
