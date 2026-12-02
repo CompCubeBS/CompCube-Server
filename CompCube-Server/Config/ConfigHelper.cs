@@ -10,7 +10,7 @@ public class ConfigHelper(IConfiguration config)
     public Claim[] DebugAuthenticatedUserClaims =>
         config.GetSection("Auth")
             .GetSection("DebugAuthenticatedUserClaims")
-            .AsEnumerable().Select(i => new Claim(i.Key, i.Value ?? "")).ToArray();
+            .AsEnumerable().Skip(1).Select(i => new Claim(i.Key.Substring("Auth.DebugAuthenticatedUserClaims.".Length), i.Value ?? "")).ToArray();
     
     public string ApiUrl => config.GetSection("Website").GetValue<string>("ApiUrl") ?? throw new Exception("Could not get ApiUrl from config!");
     
