@@ -61,10 +61,10 @@ public class UserFlairController(UserFlairData flairData, IAuditLog auditLog) : 
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult DeleteFlair(string guid)
     {
+        var flair = flairData.GetAllFlairs().Single(i => i.Guid == guid);
+        
         if (flairData.DeleteFlair(guid))
         {
-            var flair = flairData.GetAllFlairs().Single(i => i.Guid == guid);
-            
             auditLog.Log($"***{User.Claims.First(i => i.Type == "username").Value}*** deleted flair ***{flair.Name}***");
             return Ok();
         }
