@@ -42,4 +42,7 @@ public class Beatmap
     
     [Required]
     public List<Score> Scores { get; set; } = [];
+    
+    [Required]
+    public List<MatchRound> MatchRounds { get; set; } = [];
 }

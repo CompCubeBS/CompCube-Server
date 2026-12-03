@@ -84,15 +84,53 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<MatchRound>(entity =>
         {
             entity.ToTable("match_results");
+
+            entity.HasOne(p => p.BlueScore)
+                .WithOne(p => p.MatchRound)
+                .HasForeignKey<MatchRound>(p => p.BlueScoreGuid)
+                .OnDelete(DeleteBehavior.SetNull);
             
-            //TODO: implement
+            entity.HasOne(p => p.RedScore)
+                .WithOne(p => p.MatchRound)
+                .HasForeignKey<MatchRound>(p => p.RedScoreGuid)
+                .OnDelete(DeleteBehavior.SetNull);
+            
+            entity.HasOne(p => p.Match)
+                .WithMany(p => p.Rounds)
+                .HasForeignKey(p => p.MatchGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.PickedMap)
+                .WithMany(p => p.MatchRounds)
+                .HasForeignKey(p => p.PickedMapGuid)
+                .OnDelete(DeleteBehavior.SetNull);
+            
+            entity.HasOne(p => p.Picker)
+                .WithMany(p => p.RoundPicks)
+                .HasForeignKey(p => p.PickerGuid)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<MatchData>(entity =>
         {
             entity.ToTable("match_data");
 
-            //TODO: implement
+            entity.HasMany(p => p.Rounds)
+                .WithOne(p => p.Match)
+                .HasForeignKey(p => p.MatchGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.BluePlayer)
+                .WithMany(p => p.MatchesAsBlue)
+                .HasForeignKey(p => p.BluePlayerGuid)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(p => p.RedPlayer)
+                .WithMany(p => p.MatchesAsRed)
+                .HasForeignKey(p => p.RedPlayerGuid)
+                .OnDelete(DeleteBehavior.SetNull);
+            
+            
         });
 
         modelBuilder.Entity<UserFlair>(entity =>

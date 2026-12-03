@@ -43,6 +43,12 @@ public class User
     [Required]
     public required DateTimeOffset Created { get; set; }
     
+    public List<MatchRound> RoundPicks { get; set; } = [];
+    
+    public List<MatchData> MatchesAsBlue { get; set; } = [];
+    
+    public List<MatchData> MatchesAsRed { get; set; } = [];
+    
     [Required]
     public required DateTimeOffset Updated { get; set; }
 
