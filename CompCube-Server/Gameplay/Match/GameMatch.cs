@@ -5,13 +5,19 @@ using CompCube_Models.Models.Packets.ServerPackets;
 using CompCube_Models.Models.Packets.UserPackets;
 using CompCube_Server.Data;
 using CompCube_Server.Gameplay.Match.Dealer;
+using CompCube_Server.Gameplay.Match.MatchDataStorage;
 using CompCube_Server.Gameplay.Matchmaking;
 using CompCube_Server.Interfaces;
 using CompCube_Server.Models.CompCube_Models.Models.Packets.UserPackets;
 
 namespace CompCube_Server.Gameplay.Match;
 
-public class GameMatch(ILogger<GameMatch> logger, BeatmapPoolData beatmapPoolData, UserData userData, TimeoutManager timeoutManager) : IDisposable
+public class GameMatch(
+    ILogger<GameMatch> logger, 
+    BeatmapPoolData beatmapPoolData, 
+    UserData userData, 
+    TimeoutManager timeoutManager,
+    MatchData matchData) : IDisposable
 {
     private MatchSettings _matchSettings;
     
@@ -21,6 +27,7 @@ public class GameMatch(ILogger<GameMatch> logger, BeatmapPoolData beatmapPoolDat
     private int _roundCount = 0;
 
     private MatchEloSubmissionController _matchEloSubmissionController;
+    private MatchProgressionDataHelper _matchProgressionDataHelper;
     
     private readonly CancellationTokenSource _cts = new();
 
@@ -43,6 +50,7 @@ public class GameMatch(ILogger<GameMatch> logger, BeatmapPoolData beatmapPoolDat
         _blue = new MatchPlayer(blue, new DealerV0(beatmapPoolData), false);
 
         _matchEloSubmissionController = new MatchEloSubmissionController(matchSettings, userData);
+        _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile);
     }
 
     public void StartMatch()

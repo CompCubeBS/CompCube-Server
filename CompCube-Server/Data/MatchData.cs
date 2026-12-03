@@ -35,23 +35,28 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         using var scope = serviceScopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
         
-        var match = context.MatchData.Single(i => i.Guid == round.matchGuid);
-        var beatmap = context.Beatmaps.Single(i => i.Guid == round.beatmap.Guid);
+        var match = context.MatchData.Single(i => i.Guid == round.MatchGuid);
+        var beatmap = context.Beatmaps.Single(i => i.Guid == round.Beatmap.Guid);
+
+        var redScore = context.Scores.Single(i => i.Guid == round.RedScoreGuid);
+        var blueScore = context.Scores.Single(i => i.Guid == round.BlueScoreGuid);
 
         context.MatchRounds.Add(new MatchRound
         {
             Guid = Guid.NewGuid()
                 .ToString(),
-            RoundNumber = round.roundNumber,
-            IsRedPick = round.isRedPick,
-            IsReplay = round.isReplay,
-            DamageMultiplier = round.damageMultiplier,
-            RedHealthPostRound = round.redHealthPostRound,
-            BlueHealthPostRound = round.blueHealthPostRound,
+            RoundNumber = round.RoundNumber,
+            IsRedPick = round.IsRedPick,
+            IsReplay = round.IsReplay,
+            DamageMultiplier = round.DamageMultiplier,
+            RedHealthPostRound = round.RedHealthPostRound,
+            BlueHealthPostRound = round.BlueHealthPostRound,
             PickedMap = beatmap,
             Match = match,
-            RedScore = null, //TODO: implement
-            BlueScore = null,
+            RedScore = redScore,
+            BlueScore = blueScore,
         });
+
+        context.SaveChanges();
     }
 }

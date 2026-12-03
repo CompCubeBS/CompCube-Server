@@ -5,7 +5,7 @@ namespace CompCube_Server.Data;
 
 public class ScoresData(IServiceScopeFactory scopeFactory)
 {
-    public void AddScoreData(string scoreOwnerPlatformId, Score score, CCBeatmapData beatmapData)
+    public string AddScoreData(string scoreOwnerPlatformId, Score score, CCBeatmapData beatmapData)
     {
         using var scope = scopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -13,9 +13,11 @@ public class ScoresData(IServiceScopeFactory scopeFactory)
         var owner = context.Users.Single(i => i.PlatformId == scoreOwnerPlatformId);
         var beatmap = context.Beatmaps.Single(i => i.Guid == beatmapData.Guid);
 
+        var guid = Guid.NewGuid().ToString();
+        
         context.Scores.Add(new Schema.Score
         {
-            Guid = Guid.NewGuid().ToString(),
+            Guid = guid,
             Beatmap = beatmap,
             Points = score.Points,
             Misses = score.Misses,
@@ -24,5 +26,9 @@ public class ScoresData(IServiceScopeFactory scopeFactory)
             RelativeScore = score.RelativeScore,
             Owner = owner,
         });
+
+        context.SaveChanges();
+
+        return guid;
     }
 }
