@@ -18,6 +18,9 @@ public class MatchData
     
     [Required]
     public bool Unfinished { get; set; }
+    
+    [Required]
+    public required int EloTransfer { get; set; }
 
     public List<MatchRound> Rounds { get; set; } = [];
     
