@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CompCube_Server.Data.Schema;
 
-public class MatchData
+public class MatchInfo
 {
     [Required]
     [MaxLength(36)]
@@ -16,11 +16,9 @@ public class MatchData
     [MaxLength(36)] 
     public string BluePlayerGuid { get; set; }
     
-    [Required]
-    public bool Unfinished { get; set; }
+    public bool? Unfinished { get; set; }
     
-    [Required]
-    public required int EloTransfer { get; set; }
+    public int? EloTransfer { get; set; }
 
     public List<MatchRound> Rounds { get; set; } = [];
     

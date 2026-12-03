@@ -11,7 +11,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<Beatmap> Beatmaps => Set<Beatmap>();
     public DbSet<CompetetiveStatistics> CompetitiveStatistics => Set<CompetetiveStatistics>();
     public DbSet<MatchRound> MatchRounds => Set<MatchRound>();
-    public DbSet<MatchData> MatchData => Set<MatchData>();
+    public DbSet<MatchInfo> MatchData => Set<MatchInfo>();
     public DbSet<Pool> Pools => Set<Pool>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Score> Scores => Set<Score>();
@@ -104,14 +104,9 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
                 .WithMany(p => p.MatchRounds)
                 .HasForeignKey(p => p.PickedMapGuid)
                 .OnDelete(DeleteBehavior.SetNull);
-            
-            entity.HasOne(p => p.Picker)
-                .WithMany(p => p.RoundPicks)
-                .HasForeignKey(p => p.PickerGuid)
-                .OnDelete(DeleteBehavior.SetNull);
         });
 
-        modelBuilder.Entity<MatchData>(entity =>
+        modelBuilder.Entity<MatchInfo>(entity =>
         {
             entity.ToTable("match_data");
 

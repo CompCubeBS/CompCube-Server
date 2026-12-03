@@ -17,8 +17,7 @@ public class MatchRound
     public required int RoundNumber { get; set; }
     
     [Required]
-    [MaxLength(36)]
-    public string PickerGuid { get; set; }
+    public required bool IsRedPick { get; set; }
     
     [Required]
     [MaxLength(36)]
@@ -44,11 +43,9 @@ public class MatchRound
     [Required]
     public required float BlueHealthPostRound { get; set; }
     
-    public required User Picker { get; set; }
-    
     public required Beatmap PickedMap { get; set; }
     
-    public required MatchData Match { get; set; }
+    public required MatchInfo Match { get; set; }
     
     public required Score RedScore { get; set; }
     
