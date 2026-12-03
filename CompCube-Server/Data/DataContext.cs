@@ -10,7 +10,8 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
 {
     public DbSet<Beatmap> Beatmaps => Set<Beatmap>();
     public DbSet<CompetetiveStatistics> CompetitiveStatistics => Set<CompetetiveStatistics>();
-    public DbSet<MatchResult> MatchResults => Set<MatchResult>();
+    public DbSet<MatchRound> MatchRounds => Set<MatchRound>();
+    public DbSet<MatchData> MatchData => Set<MatchData>();
     public DbSet<Pool> Pools => Set<Pool>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Score> Scores => Set<Score>();
@@ -80,29 +81,18 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<MatchResult>(entity =>
+        modelBuilder.Entity<MatchRound>(entity =>
         {
             entity.ToTable("match_results");
             
-            entity.HasMany(p => p.Scores)
-                .WithOne(p => p.MatchResult)
-                .HasForeignKey(p => p.MatchResultGuid)
-                .OnDelete(DeleteBehavior.SetNull);
-            
-            entity.HasOne(p => p.Winner)
-                .WithMany()
-                .HasForeignKey(p => p.WinnerGuid)
-                .OnDelete(DeleteBehavior.SetNull);
-            
-            entity.HasOne(p => p.Loser)
-                .WithMany()
-                .HasForeignKey(p => p.LoserGuid)
-                .OnDelete(DeleteBehavior.SetNull);
-            
-            entity.HasOne(p => p.FirstPicker)
-                .WithMany()
-                .HasForeignKey(p => p.FirstPickerGuid)
-                .OnDelete(DeleteBehavior.SetNull);
+            //TODO: implement
+        });
+
+        modelBuilder.Entity<MatchData>(entity =>
+        {
+            entity.ToTable("match_data");
+
+            //TODO: implement
         });
 
         modelBuilder.Entity<UserFlair>(entity =>

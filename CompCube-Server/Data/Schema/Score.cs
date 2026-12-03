@@ -13,7 +13,7 @@ public class Score
     public string BeatmapGuid { get; set; }
     
     [Required]
-    public Beatmap Beatmap { get; set; }
+    public required Beatmap Beatmap { get; set; }
     
     [Required]
     public required int Points { get; set; }
@@ -31,7 +31,7 @@ public class Score
     [Required]
     public User Owner { get; set; }
     
-    public string? MatchResultGuid { get; set; }
+    public string? MatchRoundGuid { get; set; }
     
-    public MatchResult? MatchResult { get; set; }
+    public MatchRound? MatchRound { get; set; }
 }
