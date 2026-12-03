@@ -4,13 +4,17 @@ using CompCube_Models.Models.Match;
 
 namespace CompCube_Server.Gameplay.Match.MatchDataStorage;
 
-public record RoundInfo(int roundNumber, 
+public record RoundInfo(
+    string matchGuid,
+    int roundNumber, 
     bool isRedPick,
     CCBeatmapData beatmap, 
     bool isReplay, 
     float damageMultiplier,
     Score redScore,
-    Score blueScore);
+    Score blueScore,
+    float redHealthPostRound,
+    float blueHealthPostRound);
 
 public class RoundInfoBuilder
 {

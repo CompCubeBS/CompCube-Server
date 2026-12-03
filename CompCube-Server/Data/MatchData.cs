@@ -29,4 +29,29 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
 
         return new MatchProgressionDataHelper(this, guid);
     }
+
+    public void AddRound(RoundInfo round)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var match = context.MatchData.Single(i => i.Guid == round.matchGuid);
+        var beatmap = context.Beatmaps.Single(i => i.Guid == round.beatmap.Guid);
+
+        context.MatchRounds.Add(new MatchRound
+        {
+            Guid = Guid.NewGuid()
+                .ToString(),
+            RoundNumber = round.roundNumber,
+            IsRedPick = round.isRedPick,
+            IsReplay = round.isReplay,
+            DamageMultiplier = round.damageMultiplier,
+            RedHealthPostRound = round.redHealthPostRound,
+            BlueHealthPostRound = round.blueHealthPostRound,
+            PickedMap = beatmap,
+            Match = match,
+            RedScore = null, //TODO: implement
+            BlueScore = null,
+        });
+    }
 }

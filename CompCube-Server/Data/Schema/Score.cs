@@ -25,6 +25,12 @@ public class Score
     public required bool FullCombo { get; set; }
     
     [Required]
+    public required float RelativeScore { get; set; }
+    
+    [Required]
+    public required bool ProMode { get; set; }
+    
+    [Required]
     [MaxLength(36)]
     public string OwnerGuid { get; set; }
     

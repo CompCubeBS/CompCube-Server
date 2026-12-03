@@ -5,6 +5,9 @@ namespace CompCube_Server.Gameplay.Match.MatchDataStorage;
 public class MatchProgressionDataHelper(MatchData matchData, string matchGuid)
 {
     public string MatchGuid => matchGuid;
-    
-    public void AddRound(){}
+
+    public void AddRound(RoundInfo roundInfo)
+    {
+        
+    }
 }
