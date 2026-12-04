@@ -80,4 +80,17 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory, ScoresData scor
 
         context.SaveChanges();
     }
+
+    public void FinalizeMatchInfo(string matchGuid, int eloTransfer, bool prematureMatchEnd)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var match = context.MatchData.Single(i => i.Guid == matchGuid);
+        
+        match.EloTransfer = eloTransfer;
+        match.Unfinished = prematureMatchEnd;
+
+        context.SaveChanges();
+    }
 }

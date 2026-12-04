@@ -17,7 +17,8 @@ public class GameMatch(
     BeatmapPoolData beatmapPoolData, 
     UserData userData, 
     TimeoutManager timeoutManager,
-    MatchData matchData) : IDisposable
+    MatchData matchData,
+    ScoresData scoresData) : IDisposable
 {
     private MatchSettings _matchSettings;
     
@@ -27,7 +28,7 @@ public class GameMatch(
     private int _roundCount = 0;
 
     private MatchEloSubmissionController _matchEloSubmissionController;
-    private MatchProgressionDataHelper _matchProgressionDataHelper;
+    private MatchProgressionDataHelper? _matchProgressionDataHelper;
     
     private readonly CancellationTokenSource _cts = new();
 
@@ -49,8 +50,10 @@ public class GameMatch(
         _red = new MatchPlayer(red, new DealerV0(beatmapPoolData), true);
         _blue = new MatchPlayer(blue, new DealerV0(beatmapPoolData), false);
 
-        _matchEloSubmissionController = new MatchEloSubmissionController(matchSettings, userData);
-        _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile);
+        if (_matchSettings.LogMatch)
+            _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile);
+        
+        _matchEloSubmissionController = new MatchEloSubmissionController(matchSettings, userData, _matchProgressionDataHelper);
     }
 
     public void StartMatch()
@@ -94,10 +97,10 @@ public class GameMatch(
                 winner = _blue;
 
             var loser = GetOther(winner);
+            
+            var eloChange = _matchEloSubmissionController.SubmitEloForMatch(winner, loser, false);
 
             await Task.Delay(500);
-
-            var eloChange = _matchEloSubmissionController.SubmitEloForMatch(winner, loser);
 
             await Task.WhenAll(
                 winner.SendMatchResults(eloChange, true),
@@ -122,7 +125,7 @@ public class GameMatch(
 
             var winner = GetOther(loser);
 
-            _matchEloSubmissionController.SubmitEloForMatch(winner, loser);
+            _matchEloSubmissionController.SubmitEloForMatch(winner, loser, true);
 
             if (_matchSettings.Competitive)
                 timeoutManager.TimeoutUser(loser.UserProfile.PlatformId);
@@ -260,31 +263,33 @@ public class GameMatch(
         _blue.Dispose();
     }
     
-    private class MatchEloSubmissionController(MatchSettings settings, UserData userData)
+    private class MatchEloSubmissionController(MatchSettings settings, UserData userData, MatchProgressionDataHelper? progressionHelper)
     {
         private bool _wasSubmitted = false;
 
-        public int SubmitEloForMatch(MatchPlayer winner, MatchPlayer loser)
+        public int SubmitEloForMatch(MatchPlayer winner, MatchPlayer loser, bool premature)
         {
             var eloChange = ComputeEloChange(winner.UserProfile, loser.UserProfile);
             
             if (_wasSubmitted)
                 return eloChange;
+            
+            progressionHelper?.FinalizeMatch(premature, eloChange);
 
             _wasSubmitted = true;
             
-            ApplyEloChanges(winner, loser, eloChange);
+            ApplyEloChanges(winner, loser, eloChange, premature);
 
             return eloChange;
         }
         
-        private void ApplyEloChanges(MatchPlayer winner, MatchPlayer loser, int eloChange)
+        private void ApplyEloChanges(MatchPlayer winner, MatchPlayer loser, int eloChange, bool premature)
         {
             if (!settings.Competitive)
                 return;
         
             userData.AdjustElo(winner.UserProfile.PlatformId, eloChange);
-            userData.AdjustElo(loser.UserProfile.PlatformId, -eloChange);
+            userData.AdjustElo(loser.UserProfile.PlatformId, -eloChange - (premature ? 50 : 0));
         
             userData.IncrementTotalGames(winner.UserProfile.PlatformId);
             userData.IncrementTotalGames(loser.UserProfile.PlatformId);

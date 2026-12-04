@@ -18,5 +18,8 @@ public class MatchProgressionDataHelper(MatchData matchData, string matchGuid)
         matchData.AddRound(roundInfo);
     }
 
+    public void FinalizeMatch(bool premature, int eloTransfer) =>
+        matchData.FinalizeMatchInfo(matchGuid, eloTransfer, premature);
+
     public RoundInfoBuilder GetNewBuilder() => new(MatchGuid);
 }
