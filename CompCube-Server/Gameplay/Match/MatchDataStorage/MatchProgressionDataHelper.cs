@@ -6,8 +6,17 @@ public class MatchProgressionDataHelper(MatchData matchData, string matchGuid)
 {
     public string MatchGuid => matchGuid;
 
+    private readonly List<RoundInfo> _rounds = [];
+
     public void AddRound(RoundInfo roundInfo)
     {
+        if (_rounds.Any(i => i.RoundNumber == roundInfo.RoundNumber) && !roundInfo.IsReplay)
+            throw new Exception("Round already exists!");
         
+        _rounds.Add(roundInfo);
+        
+        matchData.AddRound(roundInfo);
     }
+
+    public RoundInfoBuilder GetNewBuilder() => new(MatchGuid);
 }

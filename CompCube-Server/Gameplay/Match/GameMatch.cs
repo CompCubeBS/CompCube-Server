@@ -170,16 +170,32 @@ public class GameMatch(
             _red.SendRoundResults(redScore, blueScore, damage),
             _blue.SendRoundResults(redScore, blueScore, damage)
         );
+
+        var roundData = _matchProgressionDataHelper.GetNewBuilder()
+            .WithRoundNumber(_roundCount)
+            .WithBeatmap(map!)
+            .WithRedScore(redScore)
+            .WithBlueScore(blueScore)
+            .WithDamageMultiplier(Multiplier)
+            .IsRedPick(pickingClient.IsRed);
         
         await Task.Delay(Math.Max(0, (int)(timeToContinue - DateTime.UtcNow).TotalMilliseconds));
 
         if (replayRequestResults.Any(i => i.Item2))
         {
-            var replayRequester = replayRequestResults.First(i => i.Item2).Item1.UserProfile;
+            roundData = roundData
+                .WithRedHealthPostRound(_red.Health)
+                .WithBlueHealthPostRound(_blue.Health);
+            
+            _matchProgressionDataHelper.AddRound(roundData.Build());
+            
+            var replayRequester = replayRequestResults.First(i => i.Item2).Item1;
+            
+            roundData = roundData.AsReplay().IsRedPick(replayRequester.IsRed);
             
             var newScores = await Task.WhenAll(
-                _red.ReplayMap(map!, replayRequester),
-                _blue.ReplayMap(map!, replayRequester)
+                _red.ReplayMap(map!, replayRequester.UserProfile),
+                _blue.ReplayMap(map!, replayRequester.UserProfile)
                 );
 
             var newRedScore = newScores.First(i => i.Item1.IsRed).Item2;
@@ -192,6 +208,8 @@ public class GameMatch(
                 blueScore = newBlueScore;
 
             damage = CurveDamageDifference(redScore, blueScore, map!);
+
+            roundData = roundData.WithRedScore(newRedScore).WithBlueScore(newBlueScore);
             
             await Task.WhenAll(
                 _red.SendRoundResults(redScore, blueScore, damage),
@@ -207,6 +225,10 @@ public class GameMatch(
             loser = _blue;
         
         loser.Damage(CurveDamageDifference(redScore, blueScore, map!), Multiplier);
+
+        roundData = roundData.WithBlueHealthPostRound(_blue.Health).WithRedHealthPostRound(_red.Health);
+        
+        _matchProgressionDataHelper.AddRound(roundData.Build());
     }
     
     private static float CurveDamageDifference(Score redScore, Score blueScore, CCBeatmapData map)

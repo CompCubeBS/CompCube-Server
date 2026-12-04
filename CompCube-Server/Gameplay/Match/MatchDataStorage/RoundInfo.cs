@@ -11,44 +11,128 @@ public record RoundInfo(
     CCBeatmapData Beatmap, 
     bool IsReplay, 
     float DamageMultiplier,
-    string RedScoreGuid,
-    string BlueScoreGuid,
+    Score RedScore,
+    Score BlueScore,
     float RedHealthPostRound,
     float BlueHealthPostRound);
 
-public class RoundInfoBuilder
+public class RoundInfoBuilder(string matchGuid)
 {
-    private string? MatchGuid;
-    
-    private int? RoundNumber;
-    private bool? IsRedPick;
+    private int? _roundNumber;
+    private bool? _isRedPick;
 
-    private bool IsReplay = false;
+    private bool _isReplay = false;
     
-    private CCBeatmapData? Beatmap;
+    private CCBeatmapData? _beatmap;
 
-    private float? WithDamageMultiplier;
+    private float? _damageMultiplier;
     
-    private string? RedScoreGuid;
-    private string? BlueScoreGuid;
+    private Score? _redScore;
+    private Score? _blueScore;
+    
+    private float? _redHealthPostRound;
+    private float? _blueHealthPostRound;
+
+    public RoundInfoBuilder AsRedPick()
+    {
+        _isRedPick = true;
+
+        return this;
+    }
+
+    public RoundInfoBuilder AsBluePick()
+    {
+        _isRedPick = false;
+
+        return this;
+    }
+
+    public RoundInfoBuilder IsRedPick(bool isRedPick)
+    {
+        _isRedPick = isRedPick;
+
+        return this;
+    }
+
+    public RoundInfoBuilder AsReplay()
+    {
+        _isReplay = true;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithDamageMultiplier(float multiplier)
+    {
+        _damageMultiplier = multiplier;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithRoundNumber(int roundNumber)
+    {
+        _roundNumber = roundNumber;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithBeatmap(CCBeatmapData beatmap)
+    {
+        _beatmap = beatmap;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithRedScore(Score redScore)
+    {
+        _redScore = redScore;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithBlueScore(Score blueScore)
+    {
+        _blueScore = blueScore;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithRedHealthPostRound(float redHealthPostRound)
+    {
+        _redHealthPostRound = redHealthPostRound;
+
+        return this;
+    }
+
+    public RoundInfoBuilder WithBlueHealthPostRound(float blueHealthPostRound)
+    {
+        _blueHealthPostRound = blueHealthPostRound;
+
+        return this;
+    }
     
     public RoundInfo Build()
     {
-        if (MatchGuid == null)
+        if (matchGuid == null)
             throw new Exception("MatchGuid not initialized!");
 
-        if (RoundNumber == null)
+        if (_roundNumber == null)
             throw new Exception("RoundNumber not intialized!");
 
-        if (IsRedPick == null)
+        if (_isRedPick == null)
             throw new Exception("Picker not initialized!");
         
-        if (Beatmap is null)
+        if (_beatmap is null)
             throw new Exception("Beatmap not initialized!");
 
-        if (RedScoreGuid == null || BlueScoreGuid == null)
+        if (_redScore == null || _blueScore == null)
             throw new Exception("One or more scores not initialized!");
+        
+        if (_redHealthPostRound == null || _blueHealthPostRound == null)
+            throw new Exception("Player health value(s) not initialized!");
+        
+        if (_damageMultiplier == null)
+            throw new Exception("Damage multiplier not initialized!");
 
-        return new RoundInfo(MatchGuid, RoundNumber.Value, IsRedPick.Value, Beatmap, );
+        return new RoundInfo(matchGuid, _roundNumber.Value, _isRedPick.Value, _beatmap, _isReplay, _damageMultiplier.Value, _redScore, _blueScore, _redHealthPostRound.Value, _blueHealthPostRound.Value);
     }
 }
