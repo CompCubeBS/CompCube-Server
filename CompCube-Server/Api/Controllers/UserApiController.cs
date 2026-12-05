@@ -53,6 +53,14 @@ public class UserApiController(UserData userData, MatchData matchData, IAuditLog
         return matches;
     }
 
+    [HttpGet("/api/user/id/{platformId}/topMatches")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<MatchInfoDTO[]> GetTopMatches(string platformId)
+    {
+        return matchData.GetMatchesByLargestUserEloGain(platformId);
+    }
+
     [HttpPatch("/api/user/id/{platformId}/ban")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]

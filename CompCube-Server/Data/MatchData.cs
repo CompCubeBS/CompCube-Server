@@ -48,6 +48,26 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         return matches.ToArray()!;
     }
 
+    public MatchInfoDTO[] GetMatchesByLargestUserEloGain(string platformId)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var matches = GetMatchInfoQuery(context).OrderByDescending(i => i.EloTransfer).ThenByDescending(i => i.StartTime).Where(i =>
+            i.RedPlayer.PlatformId == platformId || i.BluePlayer.PlatformId == platformId).Select(i =>
+            GetMatchInfoDTOFromModel(i, context, scope.ServiceProvider.GetService<ConfigHelper>()!)).ToArray();
+
+        // what
+        var wonMatches = matches.Where(i =>
+            (i!.redUserProfile.PlatformId == platformId && i.rounds.LastOrDefault() != null &&
+             i.rounds.Last().redHealthPostRound > i.rounds.Last().blueHealthPostRound) ||
+            (i.blueUserProfile.PlatformId == platformId && i.rounds.LastOrDefault() != null &&
+             i.rounds.Last().blueHealthPostRound > i.rounds.Last().redHealthPostRound));
+
+
+        return wonMatches.ToArray()!;
+    }
+
     public MatchInfoDTO[] GetRecentMatches(int count)
     {
         using var scope = serviceScopeFactory.CreateScope();
