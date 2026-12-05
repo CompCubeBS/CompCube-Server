@@ -20,7 +20,7 @@ public class ClientFactory(UserData userData, IServiceProvider services)
     {
         var client = ActivatorUtilities.CreateInstance<DummyConnectedClient>(services);
         
-        client.Init(userData.Debug);
+        client.Init(userData.GetUserProfileByPlatformId("76561199016011545")!);
         return client;
     }
 }

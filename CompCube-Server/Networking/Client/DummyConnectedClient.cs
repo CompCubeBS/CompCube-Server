@@ -55,7 +55,7 @@ public class DummyConnectedClient : IConnectedClient
                 _picks = ((MatchCreatedPacket)packet).InitialMaps.ToList();
                 OnUserDiscardedMaps?.Invoke(new DiscardMapsPacket([]), this);
                 break;
-            case ServerPacket.ServerPacketTypes.PlayerSelectedMap:
+            case ServerPacket.ServerPacketTypes.PlayerSelectedMap or ServerPacket.ServerPacketTypes.PlayerDidRequestReplay:
                 OnScoreSubmission?.Invoke(new ScoreSubmissionPacket(score), this);
                 // await Task.Delay(3500);
                 // Disconnect();

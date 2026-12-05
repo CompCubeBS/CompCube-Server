@@ -14,7 +14,7 @@ public class BeatSaverService(ILogger<BeatSaverService> logger)
     {
         var response = await _httpClient.GetAsync($"https://api.beatsaver.com/maps/hash/{hash}");
 
-        if (response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode)
             return null;
         
         return JObject.Parse(await response.Content.ReadAsStringAsync());
@@ -24,7 +24,7 @@ public class BeatSaverService(ILogger<BeatSaverService> logger)
     {
         var response = await _httpClient.GetAsync($"https://api.beatsaver.com/maps/id/{key}");
         
-        if (response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode)
             return null;
 
         return JObject.Parse(await response.Content.ReadAsStringAsync());
