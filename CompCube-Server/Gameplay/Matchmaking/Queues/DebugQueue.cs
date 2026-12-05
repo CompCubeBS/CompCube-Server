@@ -11,7 +11,7 @@ public class DebugQueue(ILogger<DebugQueue> logger, ClientFactory clientFactory,
     {
         logger.LogInformation("Started debug match with {userName}", client.UserProfile.UserName);
         
-        var match = gameMatchFactory.CreateNewMatch(client, clientFactory.CreateDebugClient(), new MatchSettings(true, true, 0));
+        var match = gameMatchFactory.CreateNewMatch(client, clientFactory.CreateDebugClient(), new MatchSettings(true, false, 0));
         match.StartMatch();
     }
 }
