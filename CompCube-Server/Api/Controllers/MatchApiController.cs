@@ -8,10 +8,13 @@ namespace CompCube_Server.Api.Controllers;
 public class MatchApiController(MatchData matchData) : ControllerBase
 {
     [HttpGet("/api/match/recent")]
-    public ActionResult<MatchInfoDTO> GetRecentMatches(int count)
+    [ProducesResponseType(200)]
+    public ActionResult<MatchInfoDTO[]> GetRecentMatches(int count)
     {
-        var recents = 
+        count = Math.Min(count, 15);
         
-        count = Math.Min(count);
+        var recents = matchData.GetRecentMatches(count);
+
+        return Ok(recents);
     }
 }

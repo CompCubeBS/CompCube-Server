@@ -23,7 +23,7 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         var matchInfo = new MatchInfo
         {
             Guid = guid,
-            StartTime = DateTimeOffset.Now,
+            StartTime = DateTimeOffset.UtcNow,
             RedPlayer = redUserModel,
             BluePlayer = blueUserModel,
         };
@@ -35,22 +35,34 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         return new MatchProgressionDataHelper(this, guid);
     }
 
-    public List<MatchInfoDTO> GetRecentMatches()
+    public MatchInfoDTO[] GetRecentMatches(int count)
     {
         using var scope = serviceScopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
 
+        var matches = GetMatchInfoQuery(context)
+            .OrderBy(i => i.StartTime)
+            .Take(count)
+            .Select(i => GetMatchInfoDTOFromModel(i, context, scope.ServiceProvider.GetService<ConfigHelper>()!))
+            .ToArray();
+
+        return matches!;
+    }
+
+    private static IQueryable<MatchInfo> GetMatchInfoQuery(DataContext context)
+    {
         var matches = context.MatchData
-            .Include(p => p.Rounds)
-            .ThenInclude(i => i.PickedMap)
-            .Include(p => p.Rounds)
-            .ThenInclude(p => p.RedScore)
-            .Include(p => p.Rounds)
-            .ThenInclude(p => p.BlueScore)
-            .Include(p => p.RedPlayer)
-            .Include(p => p.BluePlayer)
-            .Where(i => i.EloTransfer != null && i.Unfinished == null)
-            .OrderBy(i => i.StartTime);
+                .Include(p => p.Rounds)
+                .ThenInclude(i => i.PickedMap)
+                .Include(p => p.Rounds)
+                .ThenInclude(p => p.RedScore)
+                .Include(p => p.Rounds)
+                .ThenInclude(p => p.BlueScore)
+                .Include(p => p.RedPlayer)
+                .ThenInclude(p => p.CompetetiveStatistics)
+                .Include(p => p.BluePlayer);
+        
+        return matches.Where(i => i.EloTransfer != null && i.Unfinished != null);
     }
 
     public void AddRound(RoundInfo round)
@@ -141,7 +153,7 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
             matchInfo.Unfinished!.Value,
             matchInfo.EloTransfer!.Value,
             matchInfo.StartTime,
-            matchInfo.Rounds.Select(i => GetRoundInfoDTOFromModel(i, context)).ToArray()
+            matchInfo.Rounds.Select(i => GetRoundInfoDTOFromModel(i, context)).OrderBy(p => p.roundNumber).ThenBy(p => p.isReplay).ToArray()
         );
     }
 
