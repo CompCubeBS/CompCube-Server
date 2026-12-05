@@ -35,13 +35,26 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         return new MatchProgressionDataHelper(this, guid);
     }
 
+    public MatchInfoDTO[] GetPlayerRecentMatches(string platformId)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var matches = GetMatchInfoQuery(context)
+            .Where(i => i.BluePlayer.PlatformId == platformId || i.RedPlayer.PlatformId == platformId)
+            .OrderByDescending(i => i.StartTime)
+            .Select(i => GetMatchInfoDTOFromModel(i, context, scope.ServiceProvider.GetService<ConfigHelper>()));
+
+        return matches.ToArray()!;
+    }
+
     public MatchInfoDTO[] GetRecentMatches(int count)
     {
         using var scope = serviceScopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
 
         var matches = GetMatchInfoQuery(context)
-            .OrderBy(i => i.StartTime)
+            .OrderByDescending(i => i.StartTime)
             .Take(count)
             .Select(i => GetMatchInfoDTOFromModel(i, context, scope.ServiceProvider.GetService<ConfigHelper>()!))
             .ToArray();
