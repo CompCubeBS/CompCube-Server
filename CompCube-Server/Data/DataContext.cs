@@ -83,7 +83,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
 
         modelBuilder.Entity<MatchRound>(entity =>
         {
-            entity.ToTable("match_results");
+            entity.ToTable("match_rounds");
 
             entity.HasOne(p => p.BlueScore)
                 .WithOne()
@@ -108,7 +108,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
 
         modelBuilder.Entity<MatchInfo>(entity =>
         {
-            entity.ToTable("match_data");
+            entity.ToTable("matches");
 
             entity.HasMany(p => p.Rounds)
                 .WithOne(p => p.Match)
