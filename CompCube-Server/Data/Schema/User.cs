@@ -43,6 +43,10 @@ public class User
     [Required]
     public required DateTimeOffset Created { get; set; }
     
+    public List<MatchInfo> MatchesAsBlue { get; set; } = [];
+    
+    public List<MatchInfo> MatchesAsRed { get; set; } = [];
+    
     [Required]
     public required DateTimeOffset Updated { get; set; }
 

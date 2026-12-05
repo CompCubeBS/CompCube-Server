@@ -10,7 +10,8 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
 {
     public DbSet<Beatmap> Beatmaps => Set<Beatmap>();
     public DbSet<CompetetiveStatistics> CompetitiveStatistics => Set<CompetetiveStatistics>();
-    public DbSet<MatchResult> MatchResults => Set<MatchResult>();
+    public DbSet<MatchRound> MatchRounds => Set<MatchRound>();
+    public DbSet<MatchInfo> MatchData => Set<MatchInfo>();
     public DbSet<Pool> Pools => Set<Pool>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Score> Scores => Set<Score>();
@@ -80,29 +81,51 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<MatchResult>(entity =>
+        modelBuilder.Entity<MatchRound>(entity =>
         {
-            entity.ToTable("match_results");
-            
-            entity.HasMany(p => p.Scores)
-                .WithOne(p => p.MatchResult)
-                .HasForeignKey(p => p.MatchResultGuid)
+            entity.ToTable("match_rounds");
+
+            entity.HasOne(p => p.BlueScore)
+                .WithOne()
+                .HasForeignKey<MatchRound>(p => p.BlueScoreGuid)
                 .OnDelete(DeleteBehavior.SetNull);
             
-            entity.HasOne(p => p.Winner)
-                .WithMany()
-                .HasForeignKey(p => p.WinnerGuid)
+            entity.HasOne(p => p.RedScore)
+                .WithOne()
+                .HasForeignKey<MatchRound>(p => p.RedScoreGuid)
                 .OnDelete(DeleteBehavior.SetNull);
             
-            entity.HasOne(p => p.Loser)
-                .WithMany()
-                .HasForeignKey(p => p.LoserGuid)
+            entity.HasOne(p => p.Match)
+                .WithMany(p => p.Rounds)
+                .HasForeignKey(p => p.MatchGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.PickedMap)
+                .WithMany(p => p.MatchRounds)
+                .HasForeignKey(p => p.PickedMapGuid)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<MatchInfo>(entity =>
+        {
+            entity.ToTable("matches");
+
+            entity.HasMany(p => p.Rounds)
+                .WithOne(p => p.Match)
+                .HasForeignKey(p => p.MatchGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(p => p.BluePlayer)
+                .WithMany(p => p.MatchesAsBlue)
+                .HasForeignKey(p => p.BluePlayerGuid)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(p => p.RedPlayer)
+                .WithMany(p => p.MatchesAsRed)
+                .HasForeignKey(p => p.RedPlayerGuid)
                 .OnDelete(DeleteBehavior.SetNull);
             
-            entity.HasOne(p => p.FirstPicker)
-                .WithMany()
-                .HasForeignKey(p => p.FirstPickerGuid)
-                .OnDelete(DeleteBehavior.SetNull);
+            
         });
 
         modelBuilder.Entity<UserFlair>(entity =>

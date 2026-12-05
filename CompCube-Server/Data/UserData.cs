@@ -499,7 +499,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         info.BestWinStreak
         );
     
-    private static UserProfileFull GetFullUserProfileFromModel(User user, DataContext context, ConfigHelper helper) => new(
+    public static UserProfileFull GetFullUserProfileFromModel(User user, DataContext context, ConfigHelper helper) => new(
         user.Username,
         user.PlatformId,
         user.BeatKhanaId,

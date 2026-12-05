@@ -23,6 +23,9 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
         return true;
     }
 
+    public static CCBeatmapDataFull GetBeatmapInfoFromDTO(Beatmap beatmap) => 
+        new CCBeatmapDataFull(beatmap.SongTitle, beatmap.SongAuthor, beatmap.MapperName, beatmap.SongCoverUrl, beatmap.Guid, beatmap.Hash, beatmap.Difficulty, beatmap.Category, beatmap.MaxScore, beatmap.DurationSeconds);
+
     public List<CCBeatmapData> GetAllMapsFromActivePools()
     {
         using var scope = scopeFactory.CreateScope();

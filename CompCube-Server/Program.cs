@@ -138,6 +138,8 @@ public class Program
         services.AddSingleton<AuthData>();
         services.AddSingleton<BeatmapQueueData>();
         services.AddSingleton<UserFlairData>();
+        services.AddSingleton<MatchData>();
+        services.AddSingleton<ScoresData>();
         
         services.AddSingleton<ServerStatusManager>();
         

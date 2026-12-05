@@ -13,7 +13,7 @@ public class Score
     public string BeatmapGuid { get; set; }
     
     [Required]
-    public Beatmap Beatmap { get; set; }
+    public required Beatmap Beatmap { get; set; }
     
     [Required]
     public required int Points { get; set; }
@@ -25,13 +25,15 @@ public class Score
     public required bool FullCombo { get; set; }
     
     [Required]
+    public required float RelativeScore { get; set; }
+    
+    [Required]
+    public required bool ProMode { get; set; }
+    
+    [Required]
     [MaxLength(36)]
     public string OwnerGuid { get; set; }
     
     [Required]
-    public User Owner { get; set; }
-    
-    public string? MatchResultGuid { get; set; }
-    
-    public MatchResult? MatchResult { get; set; }
+    public required User Owner { get; set; }
 }

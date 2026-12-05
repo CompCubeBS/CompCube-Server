@@ -1,4 +1,5 @@
 ﻿using CompCube_Models.Models.ClientData;
+using CompCube_Models.Models.Match;
 using CompCube_Server.Data;
 using CompCube_Server.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +10,7 @@ using SkiaSharp;
 namespace CompCube_Server.Api.Controllers;
 
 [ApiController]
-public class UserApiController(UserData userData, IAuditLog auditLog) : ControllerBase
+public class UserApiController(UserData userData, MatchData matchData, IAuditLog auditLog) : ControllerBase
 {
     private static readonly HttpClient HttpClient = new();
 
@@ -40,6 +41,24 @@ public class UserApiController(UserData userData, IAuditLog auditLog) : Controll
             return NotFound();
 
         return user;
+    }
+
+    [HttpGet("/api/user/id/{platformId}/recentMatches")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<MatchInfoDTO[]> GetRecentMatches(string platformId)
+    {
+        var matches = matchData.GetPlayerRecentMatches(platformId);
+
+        return matches;
+    }
+
+    [HttpGet("/api/user/id/{platformId}/topMatches")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<MatchInfoDTO[]> GetTopMatches(string platformId)
+    {
+        return matchData.GetMatchesByLargestUserEloGain(platformId);
     }
 
     [HttpPatch("/api/user/id/{platformId}/ban")]
