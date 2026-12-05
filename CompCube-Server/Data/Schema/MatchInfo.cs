@@ -4,6 +4,7 @@ namespace CompCube_Server.Data.Schema;
 
 public class MatchInfo
 {
+    [Key]
     [Required]
     [MaxLength(36)]
     public required string Guid { get; set; }

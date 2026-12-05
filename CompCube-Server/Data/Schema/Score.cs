@@ -35,9 +35,5 @@ public class Score
     public string OwnerGuid { get; set; }
     
     [Required]
-    public User Owner { get; set; }
-    
-    public string? MatchRoundGuid { get; set; }
-    
-    public MatchRound? MatchRound { get; set; }
+    public required User Owner { get; set; }
 }

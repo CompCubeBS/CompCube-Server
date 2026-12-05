@@ -86,12 +86,12 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
             entity.ToTable("match_results");
 
             entity.HasOne(p => p.BlueScore)
-                .WithOne(p => p.MatchRound)
+                .WithOne()
                 .HasForeignKey<MatchRound>(p => p.BlueScoreGuid)
                 .OnDelete(DeleteBehavior.SetNull);
             
             entity.HasOne(p => p.RedScore)
-                .WithOne(p => p.MatchRound)
+                .WithOne()
                 .HasForeignKey<MatchRound>(p => p.RedScoreGuid)
                 .OnDelete(DeleteBehavior.SetNull);
             
