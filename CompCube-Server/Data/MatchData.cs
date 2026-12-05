@@ -133,7 +133,7 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         using var scope = serviceScopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
         
-        var match = context.MatchData.SingleOrDefault(i => i.Guid == matchGuid);
+        var match = GetMatchInfoQuery(context).SingleOrDefault(i => i.Guid == matchGuid);
 
         if (match?.EloTransfer == null || match.Unfinished == null)
             return null;

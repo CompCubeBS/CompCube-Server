@@ -17,4 +17,17 @@ public class MatchApiController(MatchData matchData) : ControllerBase
 
         return Ok(recents);
     }
+
+    [HttpGet("/api/match/{guid}")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(404)]
+    public ActionResult<MatchInfoDTO> GetMatchByGuid(string guid)
+    {
+        var match = matchData.GetMatch(guid);
+
+        if (match == null)
+            return NotFound();
+
+        return match;
+    }
 }
