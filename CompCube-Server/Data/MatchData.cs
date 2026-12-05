@@ -1,11 +1,14 @@
 using CompCube_Models.Models.ClientData;
+using CompCube_Models.Models.Match;
+using CompCube_Server.Config;
 using CompCube_Server.Data.Schema;
 using CompCube_Server.Gameplay.Match.MatchDataStorage;
 using Microsoft.EntityFrameworkCore;
+using Score = CompCube_Server.Data.Schema.Score;
 
 namespace CompCube_Server.Data;
 
-public class MatchData(IServiceScopeFactory serviceScopeFactory, ScoresData scoresData)
+public class MatchData(IServiceScopeFactory serviceScopeFactory)
 {
     public MatchProgressionDataHelper CreateInitialMatchData(UserProfile red, UserProfile blue)
     {
@@ -20,6 +23,7 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory, ScoresData scor
         var matchInfo = new MatchInfo
         {
             Guid = guid,
+            StartTime = DateTimeOffset.Now,
             RedPlayer = redUserModel,
             BluePlayer = blueUserModel,
         };
@@ -29,6 +33,24 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory, ScoresData scor
         context.SaveChanges();
 
         return new MatchProgressionDataHelper(this, guid);
+    }
+
+    public List<MatchInfoDTO> GetRecentMatches()
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var matches = context.MatchData
+            .Include(p => p.Rounds)
+            .ThenInclude(i => i.PickedMap)
+            .Include(p => p.Rounds)
+            .ThenInclude(p => p.RedScore)
+            .Include(p => p.Rounds)
+            .ThenInclude(p => p.BlueScore)
+            .Include(p => p.RedPlayer)
+            .Include(p => p.BluePlayer)
+            .Where(i => i.EloTransfer != null && i.Unfinished == null)
+            .OrderBy(i => i.StartTime);
     }
 
     public void AddRound(RoundInfo round)
@@ -93,4 +115,45 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory, ScoresData scor
 
         context.SaveChanges();
     }
+
+    public MatchInfoDTO? GetMatch(string matchGuid)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var match = context.MatchData.SingleOrDefault(i => i.Guid == matchGuid);
+
+        if (match?.EloTransfer == null || match.Unfinished == null)
+            return null;
+        
+        return GetMatchInfoDTOFromModel(match, context, scope.ServiceProvider.GetService<ConfigHelper>()!);
+    }
+
+    private static MatchInfoDTO? GetMatchInfoDTOFromModel(MatchInfo matchInfo, DataContext context, ConfigHelper configHelper)
+    {
+        if (matchInfo.EloTransfer == null || matchInfo.Unfinished == null)
+            return null;
+        
+        return new MatchInfoDTO(
+            matchInfo.Guid,
+            UserData.GetFullUserProfileFromModel(matchInfo.RedPlayer, context, configHelper),
+            UserData.GetFullUserProfileFromModel(matchInfo.BluePlayer, context, configHelper),
+            matchInfo.Unfinished!.Value,
+            matchInfo.EloTransfer!.Value,
+            matchInfo.StartTime,
+            matchInfo.Rounds.Select(i => GetRoundInfoDTOFromModel(i, context)).ToArray()
+        );
+    }
+
+    private static RoundInfoDTO GetRoundInfoDTOFromModel(MatchRound roundInfo, DataContext context) => new RoundInfoDTO(
+        roundInfo.RoundNumber,
+        roundInfo.IsRedPick,
+        BeatmapPoolData.GetBeatmapInfoFromDTO(roundInfo.PickedMap),
+        roundInfo.IsReplay,
+        roundInfo.DamageMultiplier,
+        ScoresData.GetDTOFromModel(roundInfo.RedScore),
+        ScoresData.GetDTOFromModel(roundInfo.BlueScore),
+        roundInfo.RedHealthPostRound,
+        roundInfo.BlueHealthPostRound
+    );
 }

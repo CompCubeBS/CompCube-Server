@@ -20,6 +20,9 @@ public class MatchInfo
     public bool? Unfinished { get; set; }
     
     public int? EloTransfer { get; set; }
+    
+    [Required]
+    public required DateTimeOffset StartTime { get; set; }
 
     public List<MatchRound> Rounds { get; set; } = [];
     

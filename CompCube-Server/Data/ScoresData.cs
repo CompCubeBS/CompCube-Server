@@ -31,4 +31,7 @@ public class ScoresData(IServiceScopeFactory scopeFactory)
 
         return guid;
     }
+
+    public static Score GetDTOFromModel(Schema.Score score) => new Score(score.Points, score.RelativeScore,
+        score.ProMode, score.Misses, score.FullCombo);
 }
