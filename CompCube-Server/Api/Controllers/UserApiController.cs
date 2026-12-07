@@ -60,9 +60,9 @@ public class UserApiController(UserData userData, MatchData matchData, IAuditLog
         if (start < 0)
             return BadRequest();
         
-        var matches = matchData.GetPlayerRecentMatches(platformId);
+        var matches = matchData.GetPlayerRecentMatches(platformId).Skip(start).Take(step);
 
-        return matches;
+        return matches.ToArray();
     }
 
     [HttpGet("/api/user/id/{platformId}/topMatches")]
