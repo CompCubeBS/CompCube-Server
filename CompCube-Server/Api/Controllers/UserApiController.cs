@@ -46,19 +46,42 @@ public class UserApiController(UserData userData, MatchData matchData, IAuditLog
     [HttpGet("/api/user/id/{platformId}/recentMatches")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<MatchInfoDTO[]> GetRecentMatches(string platformId)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public ActionResult<MatchInfoDTO[]> GetRecentMatches(string platformId, int start, int step)
     {
-        var matches = matchData.GetPlayerRecentMatches(platformId);
+        var user = userData.GetFullUserProfileByPlatformId(platformId);
 
-        return matches;
+        if (user == null)
+            return NotFound();
+
+        // only allowed to send 10 matches at a time
+        step = Math.Clamp(step, 1, 10);
+        
+        if (start < 0)
+            return BadRequest();
+        
+        var matches = matchData.GetPlayerRecentMatches(platformId).Skip(start).Take(step);
+
+        return matches.ToArray();
     }
 
     [HttpGet("/api/user/id/{platformId}/topMatches")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<MatchInfoDTO[]> GetTopMatches(string platformId)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public ActionResult<MatchInfoDTO[]> GetTopMatches(string platformId, int start, int step)
     {
-        return matchData.GetMatchesByLargestUserEloGain(platformId);
+        var user = userData.GetFullUserProfileByPlatformId(platformId);
+        
+        if (user == null)
+            return NotFound();
+        
+        step = Math.Clamp(step, 1, 10);
+
+        if (start < 0)
+            return BadRequest();
+        
+        return matchData.GetMatchesByLargestUserEloGain(platformId).Skip(start).Take(step).ToArray();
     }
 
     [HttpPatch("/api/user/id/{platformId}/ban")]
