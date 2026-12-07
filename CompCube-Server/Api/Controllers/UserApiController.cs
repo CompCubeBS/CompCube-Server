@@ -46,8 +46,20 @@ public class UserApiController(UserData userData, MatchData matchData, IAuditLog
     [HttpGet("/api/user/id/{platformId}/recentMatches")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<MatchInfoDTO[]> GetRecentMatches(string platformId)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public ActionResult<MatchInfoDTO[]> GetRecentMatches(string platformId, int start, int step)
     {
+        var user = userData.GetFullUserProfileByPlatformId(platformId);
+
+        if (user == null)
+            return NotFound();
+
+        // only allowed to send 10 matches at a time
+        step = Math.Clamp(step, 1, 10);
+        
+        if (start < 0)
+            return BadRequest();
+        
         var matches = matchData.GetPlayerRecentMatches(platformId);
 
         return matches;
