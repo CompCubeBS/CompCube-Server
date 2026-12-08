@@ -72,6 +72,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             .Include(i => i.CompetetiveStatistics)
             .Include(i => i.Flairs)
             .Where(i => i.CompetetiveStatistics.Any(j => j.Season == season))
+            .Where(p => p.CompetetiveStatistics.Single(i => i.Season == season).TotalGamesPlayed > 0)
             .OrderByDescending(i => i.CompetetiveStatistics.Single(j => j.Season == season).Elo)
             .Skip(start)
             .Take(range)
@@ -94,6 +95,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             .Include(p => p.Flairs)
             .Where(p => p.CompetetiveStatistics.Any(i => i.Season == season))
             .Where(p => !p.Banned)
+            .Where(p => p.CompetetiveStatistics.Single(i => i.Season == season).TotalGamesPlayed > 0)
             .OrderByDescending(p => p.CompetetiveStatistics.First(i => i.Season == season).Elo).ToArray();
         
         var index = Array.FindIndex(users, u => u.PlatformId == platformId);
