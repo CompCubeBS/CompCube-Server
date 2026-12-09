@@ -6,6 +6,19 @@ namespace CompCube_Server.Data;
 
 public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapPoolData> logger)
 {
+    public CCBeatmapDataFull[]? GetBeatmapsByPool(int poolId)
+    {
+        using var scope = scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var pool = context.Pools.Include(pool => pool.Maps).SingleOrDefault(i => i.Id == poolId);
+
+        if (pool == null)
+            return null;
+        
+        return pool.Maps.Select(GetBeatmapInfoFromDTO).ToArray();
+    }
+    
     public bool SetPoolActiveState(int id, bool active)
     {
         using var scope = scopeFactory.CreateScope();
