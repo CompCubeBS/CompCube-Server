@@ -117,9 +117,10 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         var globalName = claims.Claims.First(c => c.Type == "global_name").Value;
         var username = claims.Claims.First(c => c.Type == "username").Value;
         var avatarUrl = claims.Claims.First(c => c.Type == "avatarUrl").Value;
+        var country = claims.Claims.First(c => c.Type == "country").Value;
         
         if (claims.Claims.FirstOrDefault(i => i.Type == "guid" && i.Value != "") != null)
-            return UpsertFromBeatKhana(platformId!, guid, globalName == "" ? username : globalName, avatarUrl);
+            return UpsertFromBeatKhana(platformId!, guid, globalName == "" ? username : globalName, avatarUrl, country);
 
         if (platformId == "")
             throw new Exception("Token has no usable identity!");
@@ -127,7 +128,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         return UpsertPluginAccount(platformId, username);
     }
 
-    public UserProfile UpsertFromBeatKhana(string platformId, string beatKhanaGuid, string userName, string avatarUrl)
+    public UserProfile UpsertFromBeatKhana(string platformId, string beatKhanaGuid, string userName, string avatarUrl, string country)
     {
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
