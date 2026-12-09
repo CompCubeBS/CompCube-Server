@@ -17,6 +17,20 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
     [AllowAnonymous]
     public ActionResult<string[]> GetAllMapHashes() => beatmapPoolData.GetFullBeatmapDataFromActivePools().Select(i => i.Hash).ToArray();
 
+    [HttpGet("/api/maps/guid/{guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [AllowAnonymous]
+    public ActionResult<CCBeatmapDataFull> GetMapByGuid(string guid)
+    {
+        var beatmap = beatmapPoolData.GetBeatmapByGuid(guid);
+        
+        if (beatmap is null)
+            return NotFound();
+
+        return beatmap;
+    }
+
     [HttpGet("/api/maps/playlist")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [AllowAnonymous]
