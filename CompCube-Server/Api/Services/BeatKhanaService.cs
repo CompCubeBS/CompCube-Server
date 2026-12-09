@@ -122,6 +122,11 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
         var platformId = claims["platformId"]?.Value<string>() is string id && id.All(char.IsDigit) ? id : null;
         var country = claims["ssCountry"]?.Value<string>() ?? claims["blCountry"]?.Value<string>();
 
+        // foreach (var claim in claims)
+        // {
+        //     logger.LogInformation(claim.Key + ": " + claim.Value);
+        // }
+
         if ((guid == null || discordId == null)
             && platformId == null)
             throw new Exception("JWT has no usable identity");
