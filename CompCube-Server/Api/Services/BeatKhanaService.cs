@@ -120,6 +120,7 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
         var guid = claims["guid"]?.Value<string>();
 
         var platformId = claims["platformId"]?.Value<string>() is string id && id.All(char.IsDigit) ? id : null;
+        var country = claims["ssCountry"]?.Value<string>() ?? claims["blCountry"]?.Value<string>();
 
         if ((guid == null || discordId == null)
             && platformId == null)
@@ -143,6 +144,7 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
             new Claim("global_name", claims["global_name"]?.Value<string>() ?? string.Empty),
             new Claim("platform", claims["platform"]?.Value<string>() ?? string.Empty),
             new Claim("platformId", platformId!),
+            new Claim("country", country ?? string.Empty)
         };
         
         var identity = new ClaimsIdentity(userClaims, "BeatKhanaTokenScheme");
