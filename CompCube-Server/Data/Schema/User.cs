@@ -27,6 +27,10 @@ public class User
 
     [Required]
     public bool Banned { get; set; } = false;
+    
+    [Required]
+    [MaxLength(16)]
+    public required string Country { get; set; }
 
     [Required]
     public List<UserFlair> Flairs { get; set; } = [];

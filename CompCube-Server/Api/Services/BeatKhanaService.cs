@@ -28,7 +28,7 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
         query["response_type"] = "code";
         query["client_id"] = config.BeatKhanaClientId;
         query["redirect_uri"] = config.BeatKhanaCallbackUrl;
-        query["scope"] = "compcube";
+        query["scope"] = string.Join(" ", config.BeatKhanaScope);
         query["state"] = state;
         
         uri.Query = query.ToString();
@@ -73,6 +73,16 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
         _publicKey.ImportFromPem(responseJson["publicKey"]?.Value<string>());
     }
 
+    public async Task<JObject> GetBeatKhanaUser(string guid)
+    {
+        var response = await _httpClient.GetAsync($"{config.BeatKhanaApiUrl}/users/{guid}");
+        
+        if (!response.IsSuccessStatusCode)
+            throw new Exception("Could not get user: BeatKhana returned " + response.StatusCode);
+        
+        return JObject.Parse(await response.Content.ReadAsStringAsync());
+    }
+
     public async Task<ClaimsPrincipal> VerifyAccessToken(string accessToken)
     {
         if (_publicKey == null)
@@ -113,7 +123,7 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
 
         var scopes = AccessTokenScopes(claims);
 
-        if (!scopes.Contains("compcube"))
+        if (!scopes.Contains("compcube") || !scopes.Contains("rest:user:read"))
             throw new Exception("Scopes does not contain required scope!");
 
         var discordId = claims["discordId"]?.Value<string>() ?? claims["id"]?.Value<string>();
@@ -133,6 +143,10 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
                 .ToArray()
             : (platformId != null ? new[] { platformId } : Array.Empty<string>());
 
+        var fullUserData = await GetBeatKhanaUser(guid!);
+        
+        var country = fullUserData["ssCountry"]?.Value<string>() ?? fullUserData["blCountry"]?.Value<string>() ?? "";
+
         var userClaims = new Claim[]
         {
             new Claim("guid", guid ?? string.Empty),
@@ -143,6 +157,7 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
             new Claim("global_name", claims["global_name"]?.Value<string>() ?? string.Empty),
             new Claim("platform", claims["platform"]?.Value<string>() ?? string.Empty),
             new Claim("platformId", platformId!),
+            new Claim("country", country)
         };
         
         var identity = new ClaimsIdentity(userClaims, "BeatKhanaTokenScheme");
