@@ -31,6 +31,16 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
         return beatmap;
     }
 
+    [HttpGet("/api/maps/active")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [AllowAnonymous]
+    public ActionResult<CCBeatmapDataFull[]> GetMaps()
+    {
+        var beatmaps = beatmapPoolData.GetFullBeatmapDataFromActivePools();
+
+        return beatmaps.ToArray();
+    }
+
     [HttpGet("/api/maps/playlist")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [AllowAnonymous]
