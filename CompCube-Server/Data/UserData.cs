@@ -14,7 +14,8 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         "0", 
         "debug", 
         "0", 
-        "https://cdn.scoresaber.com/avatars/oculus.png?v=1781213201", 
+        "https://cdn.scoresaber.com/avatars/oculus.png?v=1781213201",
+        "",
         false,
         [],
         new CompetitiveInfo(
@@ -148,6 +149,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
                 BeatKhanaId = beatKhanaGuid,
                 AvatarUrl = avatarUrl,
                 Banned = false,
+                Country = country,
                 Permissions = [],
                 Created = DateTimeOffset.UtcNow,
                 Updated = DateTimeOffset.UtcNow,
@@ -162,6 +164,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             user.PlatformId = platformId;
             user.Username = userName;
             user.AvatarUrl = avatarUrl;
+            user.Country = country;
         }
 
         context.SaveChanges();
@@ -174,7 +177,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             .Single(i =>
                 i.CompetetiveStatistics.Any(j => j.Season == configHelper.Season) && i.PlatformId == platformId);
 
-        return new UserProfile(user.Guid, user.Username, user.PlatformId, user.AvatarUrl, user.Banned, GetFlairsFromModel(user.Flairs), GetCompetitiveInfoFromModel(stats, context));
+        return new UserProfile(user.Guid, user.Username, user.PlatformId, user.AvatarUrl, country, user.Banned, GetFlairsFromModel(user.Flairs), GetCompetitiveInfoFromModel(stats, context));
     }
 
     public UserProfile UpsertPluginAccount(string platformId, string username)
@@ -196,6 +199,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
                 Username = username,
                 AvatarUrl = $"https://cdn.scoresaber.com/avatars/{platformId}.jpg",
                 Banned = false,
+                Country = "",
                 Permissions = [],
                 Created = DateTimeOffset.UtcNow,
                 Updated = DateTimeOffset.UtcNow,
@@ -220,7 +224,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             .Single(i =>
                 i.CompetetiveStatistics.Any(j => j.Season == configHelper.Season) && i.PlatformId == platformId);
 
-        return new UserProfile(user.Guid, user.Username, user.PlatformId, user.AvatarUrl, user.Banned, GetFlairsFromModel(user.Flairs), GetCompetitiveInfoFromModel(stats, context));
+        return new UserProfile(user.Guid, user.Username, user.PlatformId, user.AvatarUrl, user.Country, user.Banned, GetFlairsFromModel(user.Flairs), GetCompetitiveInfoFromModel(stats, context));
     }
 
     private CompetetiveStatistics CreateOrGetCompetitiveStatistics(User user, DataContext context)
@@ -476,11 +480,12 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             user.Guid, 
             user.Username, 
             user.PlatformId,
-            $"{configHelper.ApiUrl}/api/user/id/{user.PlatformId}/avatar", 
+            $"{configHelper.ApiUrl}/api/user/id/{user.PlatformId}/avatar",
+            user.Country,
             user.Banned,
             GetFlairsFromModel(user.Flairs), 
             new CompetitiveInfo(
-                competitiveStats.Season, 
+                competitiveStats!.Season, 
                 competitiveStats.Elo, 
                 GetRankFromElo(competitiveStats.Elo, competitiveStats.Season, context),
                 competitiveStats.Wins,
@@ -507,6 +512,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         user.PlatformId,
         user.BeatKhanaId,
         $"{helper.ApiUrl}/api/user/id/{user.PlatformId}/avatar",
+        user.Country,
         GetFlairsFromModel(user.Flairs),
         user.Permissions.ToArray(),
         user.Banned,
