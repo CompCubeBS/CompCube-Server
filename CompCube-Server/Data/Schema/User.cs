@@ -29,6 +29,7 @@ public class User
     public bool Banned { get; set; } = false;
     
     [Required]
+    [MaxLength(16)]
     public required string Country { get; set; }
 
     [Required]
