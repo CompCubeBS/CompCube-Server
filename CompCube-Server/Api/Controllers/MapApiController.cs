@@ -41,13 +41,13 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
         return beatmaps.ToArray();
     }
 
-    [HttpGet("/api/maps/pool/{pool}")]
+    [HttpGet("/api/maps/pool/{pool:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [AllowAnonymous]
-    public ActionResult<CCBeatmapDataFull[]> GetMapPool(int poolId)
+    public ActionResult<CCBeatmapDataFull[]> GetMapPool(int pool)
     {
-        var beatmaps = beatmapPoolData.GetBeatmapsByPool(poolId);
+        var beatmaps = beatmapPoolData.GetBeatmapsByPool(pool);
 
         if (beatmaps == null)
             return NotFound();
