@@ -90,7 +90,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
 
                 return new Tuple<User, int>(i, score);
             })
-            .Where(i => i.Item2 >= -1)
+            .Where(i => i.Item2 > -1)
             .OrderByDescending(i => i.Item2)
             .ThenByDescending(i => i.Item1.CompetetiveStatistics.OrderBy(j => j.Season).Last().Elo)
             .Take(count)
