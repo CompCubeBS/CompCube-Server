@@ -17,6 +17,44 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
     [AllowAnonymous]
     public ActionResult<string[]> GetAllMapHashes() => beatmapPoolData.GetFullBeatmapDataFromActivePools().Select(i => i.Hash).ToArray();
 
+    [HttpGet("/api/maps/guid/{guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [AllowAnonymous]
+    public ActionResult<CCBeatmapDataFull> GetMapByGuid(string guid)
+    {
+        var beatmap = beatmapPoolData.GetBeatmapByGuid(guid);
+        
+        if (beatmap is null)
+            return NotFound();
+
+        return beatmap;
+    }
+
+    [HttpGet("/api/maps/active")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [AllowAnonymous]
+    public ActionResult<CCBeatmapDataFull[]> GetMaps()
+    {
+        var beatmaps = beatmapPoolData.GetFullBeatmapDataFromActivePools();
+
+        return beatmaps.ToArray();
+    }
+
+    [HttpGet("/api/maps/pool/{pool:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [AllowAnonymous]
+    public ActionResult<CCBeatmapDataFull[]> GetMapPool(int pool)
+    {
+        var beatmaps = beatmapPoolData.GetBeatmapsByPool(pool);
+
+        if (beatmaps == null)
+            return NotFound();
+        
+        return beatmaps.ToArray();
+    }
+
     [HttpGet("/api/maps/playlist")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [AllowAnonymous]

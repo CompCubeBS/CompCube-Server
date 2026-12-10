@@ -59,6 +59,47 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         context.SaveChanges();
     }
 
+    public UserProfileFull[] Search(string query, int count)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return [];
+
+        query = query.Trim().ToLowerInvariant();
+        
+        using var scope = scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var players = context.Users
+            .Include(i => i.CompetetiveStatistics)
+            .Where(i => !i.Banned)
+            .ToArray()
+            .Select(i =>
+            {
+                var name = i.Username.ToLowerInvariant();
+
+                var score = -1;
+
+                if (i.PlatformId.ToString() == query)
+                    score = 0;
+                else if (name == query)
+                    score = 1;
+                else if (name.StartsWith(query))
+                    score = 2;
+                else if (name.Contains(query))
+                    score = 3;
+
+                return new Tuple<User, int>(i, score);
+            })
+            .Where(i => i.Item2 > -1)
+            .OrderByDescending(i => i.Item2)
+            .ThenByDescending(i => i.Item1.CompetetiveStatistics.OrderBy(j => j.Season).Last().Elo)
+            .Take(count)
+            .Select(i => GetFullUserProfileFromModel(i.Item1, context, configHelper))
+            .ToArray();
+
+        return players;
+    }
+
     public List<UserProfile> GetLeaderboardRange(int start, int range, int season = -1)
     {
         using var scope = scopeFactory.CreateScope();
