@@ -92,7 +92,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             })
             .Where(i => i.Item2 > -1)
             .OrderByDescending(i => i.Item2)
-            .ThenByDescending(i => i.Item1.CompetetiveStatistics.OrderBy(j => j.Season).Last().Elo)
+            .ThenByDescending(i => i.Item1.CompetetiveStatistics.OrderBy(j => j.Season).LastOrDefault()?.Elo)
             .Take(count)
             .Select(i => GetFullUserProfileFromModel(i.Item1, context, configHelper))
             .ToArray();
