@@ -528,14 +528,21 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             new CompetitiveInfo(
                 competitiveStats!.Season, 
                 competitiveStats.Elo, 
-                GetRankFromElo(competitiveStats.Elo, competitiveStats.Season, context),
+                competitiveStats.TotalGamesPlayed > 0 && !user.Banned ? GetRankFromElo(competitiveStats.Elo, competitiveStats.Season, context) : 0,
                 competitiveStats.Wins,
                 competitiveStats.TotalGamesPlayed,
                 competitiveStats.WinStreak,
                 competitiveStats.BestWinStreak));
     }
     
-    private static int GetRankFromElo(int elo, int season, DataContext context) => context.CompetitiveStatistics.Where(i => i.Season == season).Count(i => i.Elo > elo) + 1;
+    private static int GetRankFromElo(int elo, int season, DataContext context)
+    {
+        return context.CompetitiveStatistics.Include(i => i.User)
+            .Where(i => i.Season == season)
+            .Where(i => !i.User.Banned)
+            .Where(i => i.TotalGamesPlayed > 0)
+            .Count(i => i.Elo > elo) + 1;
+    }
 
     private static CompetitiveInfo GetCompetitiveInfoFromModel(CompetetiveStatistics info,
         DataContext context) => new(
