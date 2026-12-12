@@ -31,6 +31,23 @@ public class MapApiController(BeatmapPoolData beatmapPoolData, BeatSaverService 
         return beatmap;
     }
 
+    [HttpDelete("/api/maps/guid/{guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [Authorize(Policy = "RequireAdmin")]
+    public ActionResult DeleteMap(string guid)
+    {
+        var beatmap = beatmapPoolData.GetBeatmapByGuid(guid);
+
+        if (beatmap is null)
+            return NotFound();
+        
+        beatmapPoolData.AssignBeatmapToEmptyPool(beatmap.Guid);
+        
+        return Ok();
+    }
+
     [HttpGet("/api/maps/active")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [AllowAnonymous]

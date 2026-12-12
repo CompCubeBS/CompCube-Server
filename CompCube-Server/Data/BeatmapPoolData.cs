@@ -73,6 +73,35 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
         return maps;
     }
 
+    public void AssignBeatmapToEmptyPool(string guid)
+    {
+        using var scope = scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var beatmap = context.Beatmaps.Include(p => p.Pools).SingleOrDefault(i => i.Guid == guid);
+
+        if (beatmap is null)
+            return;
+        
+        var poolZero = context.Pools.SingleOrDefault(i => i.Id == 0);
+
+        if (poolZero is null)
+        {
+            poolZero = new Pool()
+            {
+                Id = -1,
+                Active = false,
+                Maps = []
+            };
+            context.Pools.Add(poolZero);
+            context.SaveChanges();
+        }
+
+        beatmap.Pools = [poolZero];
+        
+        context.SaveChanges();
+    }
+
     public CCBeatmapDataFull? GetBeatmapByGuid(string guid)
     {
         using var scope = scopeFactory.CreateScope();
@@ -120,6 +149,7 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
             if (pool == null)
                 return;
 
+            map.Pools.RemoveAll(i => i.Id == -1);
             pool.Maps.Add(map);
             
             context.SaveChanges();
