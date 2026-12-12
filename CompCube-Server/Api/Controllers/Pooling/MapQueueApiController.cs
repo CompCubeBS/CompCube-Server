@@ -20,7 +20,7 @@ public class MapQueueApiController(BeatmapPoolData beatmapPoolData, IAuditLog au
 
     [HttpPost("/api/maps/assignPool")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [Authorize(Policy = "RequirePooler")]
+    [Authorize(Policy = "RequireAdmin")]
     public IActionResult AssignPool(string guid, int poolNum)
     {
         var map = beatmapPoolData.GetBeatmapByGuid(guid);
