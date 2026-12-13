@@ -83,7 +83,7 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
         if (beatmap is null)
             return;
         
-        var poolZero = context.Pools.SingleOrDefault(i => i.Id == 0);
+        var poolZero = context.Pools.SingleOrDefault(i => i.Id == -1);
 
         if (poolZero is null)
         {
