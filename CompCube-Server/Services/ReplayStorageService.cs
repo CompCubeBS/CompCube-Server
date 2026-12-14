@@ -10,7 +10,7 @@ public class ReplayStorageService
     
     private const string ReplayBucketName = "replays";
     
-    private static AsyncReplayDecoder _replayDecoder = new();
+    private static readonly AsyncReplayDecoder ReplayDecoder = new();
 
     public ReplayStorageService(IAmazonS3 s3)
     {
@@ -44,7 +44,7 @@ public class ReplayStorageService
 
         await using var stream = response.ResponseStream;
         
-        var replay = await _replayDecoder.StartDecodingStream(stream);
+        var replay = await ReplayDecoder.StartDecodingStream(stream);
 
         if (replay.Item1 is null || replay.Item2 is null || await replay.Item2 is null)
             return null;
