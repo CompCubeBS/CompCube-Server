@@ -1,4 +1,5 @@
 using Amazon.S3;
+using ReplayDecoder;
 
 namespace CompCube_Server.Services;
 
@@ -18,5 +19,15 @@ public class ReplayStorageService
     private async Task CreateReplayBucket()
     {
         await _s3.PutBucketAsync(ReplayBucketName);
+    }
+
+    public async Task PutReplay(Replay replay, string scoreGuid)
+    {
+        
+    }
+
+    public async Task<Replay> GetReplay(string scoreGuid)
+    {
+        
     }
 }
