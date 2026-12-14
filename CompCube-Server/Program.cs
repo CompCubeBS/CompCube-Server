@@ -77,6 +77,19 @@ public class Program
         builder.Services.AddControllers().AddNewtonsoftJson();
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
+        
+        var s3 = builder.Configuration.GetSection("S3");
+        
+        var accessKey = s3.GetValue<string>("AccessKey") ?? throw new Exception("Access key not present in config!");
+        var secretKey = s3.GetValue<string>("SecretKey") ?? throw new Exception("Secret key not present in config!");
+        var endpoint =  s3.GetValue<string>("Endpoint") ?? throw new Exception("Endpoint not present in config!");
+        
+        builder.AddSeaweedFSS3Client("replays", configureSettings: settings =>
+        {
+            settings.AccessKey = accessKey;
+            settings.SecretKey = secretKey;
+            settings.Endpoint = new Uri(endpoint);
+        });
 
         var webSocketPort = builder.Configuration.GetSection("Gameplay").GetValue("WebsocketListeningPort", -1);
 
