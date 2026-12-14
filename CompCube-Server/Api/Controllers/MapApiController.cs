@@ -1,7 +1,7 @@
 ﻿using CompCube_Models.Models.Map;
-using CompCube_Server.Api.BeatSaver;
 using CompCube_Server.Data;
 using CompCube_Server.Interfaces;
+using CompCube_Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;

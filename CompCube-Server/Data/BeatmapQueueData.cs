@@ -1,7 +1,7 @@
 using BeatSaverSharp.Models;
 using CompCube_Models.Models.Map;
-using CompCube_Server.Api.BeatSaver;
 using CompCube_Server.Data.Schema;
+using CompCube_Server.Services;
 
 namespace CompCube_Server.Data;
 

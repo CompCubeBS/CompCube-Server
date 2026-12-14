@@ -1,4 +1,3 @@
-using CompCube_Server.Api.BeatSaver;
 using CompCube_Server.Api.Controllers.Middleware;
 using CompCube_Server.Config;
 using CompCube_Server.Data;
