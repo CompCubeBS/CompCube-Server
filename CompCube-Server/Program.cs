@@ -8,6 +8,7 @@ using CompCube_Server.Gameplay.Match;
 using CompCube_Server.Gameplay.Matchmaking;
 using CompCube_Server.Interfaces;
 using CompCube_Server.Networking.ServerStatus;
+using CompCube_Server.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -153,6 +154,8 @@ public class Program
         services.AddSingleton<UserFlairData>();
         services.AddSingleton<MatchData>();
         services.AddSingleton<ScoresData>();
+
+        services.AddSingleton<ReplayStorageService>();
         
         services.AddSingleton<ServerStatusManager>();
         
