@@ -123,9 +123,6 @@ public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> log
 
         var scopes = AccessTokenScopes(claims);
 
-        if (!scopes.Contains("compcube") || !scopes.Contains("rest:user:read"))
-            throw new Exception("Scopes does not contain required scope!");
-
         var discordId = claims["discordId"]?.Value<string>() ?? claims["id"]?.Value<string>();
         var guid = claims["guid"]?.Value<string>();
 
