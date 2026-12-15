@@ -24,9 +24,20 @@ public class ReplayStorageService
         await _s3.PutBucketAsync(ReplayBucketName);
     }
 
-    public async Task PutReplay(Replay replay, string scoreGuid)
+    public async Task PutReplay(Replay replay, ReplayInfo replayInfo, string scoreGuid)
     {
+        var output = new MemoryStream();
         
+        var binaryWriter = new BinaryWriter(output);
+        
+        ReplayEncoder.Encode(replay, binaryWriter);
+
+        var request = new PutObjectRequest()
+        {
+            BucketName = ReplayBucketName,
+            Key = scoreGuid,
+            InputStream = output,
+        };
     }
 
     public async Task<(ReplayInfo, Task<Replay>)?> GetReplay(string scoreGuid)
