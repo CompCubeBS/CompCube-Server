@@ -24,13 +24,12 @@ public class ReplayStorageService
         await _s3.PutBucketAsync(ReplayBucketName);
     }
 
-    public async Task PutReplay(Replay replay, ReplayInfo replayInfo, string scoreGuid)
+    public async Task PutReplay(, string scoreGuid)
     {
         var output = new MemoryStream();
         
         var binaryWriter = new BinaryWriter(output);
         
-        ReplayEncoder.Encode(replay, binaryWriter);
 
         var request = new PutObjectRequest()
         {
@@ -38,9 +37,11 @@ public class ReplayStorageService
             Key = scoreGuid,
             InputStream = output,
         };
+        
+        // encode here
     }
 
-    public async Task<(ReplayInfo, Task<Replay>)?> GetReplay(string scoreGuid)
+    public async Task<> GetReplay(string scoreGuid)
     {
         var objRequest = new GetObjectRequest
         {
@@ -55,11 +56,6 @@ public class ReplayStorageService
 
         await using var stream = response.ResponseStream;
         
-        var replay = await ReplayDecoder.StartDecodingStream(stream);
-
-        if (replay.Item1 is null || replay.Item2 is null || await replay.Item2 is null)
-            return null;
-
-        return replay!;
+        var replay = await // decode
     }
 }

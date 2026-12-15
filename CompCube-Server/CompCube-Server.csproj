@@ -8,7 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="BeatLeader.ReplayDecoder" Version="1.0.0" />
         <PackageReference Include="BeatSaverSharper" Version="3.4.5" />
         <PackageReference Include="CommunityToolkit.Aspire.SeaweedFS.Client" Version="17.0.1-beta.1137" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
