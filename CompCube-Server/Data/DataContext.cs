@@ -117,13 +117,13 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
             entity.ToTable("matches");
             
             entity.HasOne(p => p.BluePlayerHand)
-                .WithOne(p => p.Match)
-                .HasForeignKey<MatchHand>(p => p.MatchGuid)
+                .WithOne()
+                .HasForeignKey<MatchInfo>(p => p.BluePlayerHandGuid)
                 .OnDelete(DeleteBehavior.Cascade);
             
             entity.HasOne(p => p.RedPlayerHand)
-                .WithOne(p => p.Match)
-                .HasForeignKey<MatchHand>(p => p.MatchGuid)
+                .WithOne()
+                .HasForeignKey<MatchInfo>(p => p.RedPlayerHandGuid)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(p => p.Rounds)

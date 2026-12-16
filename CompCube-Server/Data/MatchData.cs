@@ -25,14 +25,12 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         {
             Guid = Guid.NewGuid().ToString(),
             InitialCards = redInitialHand.Select(i => context.Beatmaps.Single(j => j.Guid == i.Guid)).ToList(),
-            MatchGuid = guid
         };
         
         var blueHandData = new MatchHand()
         {
             Guid = Guid.NewGuid().ToString(),
             InitialCards = blueInitialHand.Select(i => context.Beatmaps.Find(i.Guid)!).ToList(),
-            MatchGuid = guid
         };
         
         context.MatchHands.Add(redHandData);
