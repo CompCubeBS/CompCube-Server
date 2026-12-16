@@ -1,4 +1,5 @@
 using CompCube_Models.Models.ClientData;
+using CompCube_Models.Models.Map;
 using CompCube_Models.Models.Match;
 using CompCube_Server.Config;
 using CompCube_Server.Data.Schema;
@@ -10,7 +11,7 @@ namespace CompCube_Server.Data;
 
 public class MatchData(IServiceScopeFactory serviceScopeFactory)
 {
-    public MatchProgressionDataHelper CreateInitialMatchData(UserProfile red, UserProfile blue)
+    public MatchProgressionDataHelper CreateInitialMatchData(UserProfile red, UserProfile blue, CCBeatmapData[] redInitialHand, CCBeatmapData[] blueInitialHand)
     {
         using var scope = serviceScopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -19,6 +20,23 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         var blueUserModel = context.Users.Single(i => i.PlatformId == blue.PlatformId);
 
         var guid = Guid.NewGuid().ToString();
+        
+        var redHandData = new MatchHand()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            InitialCards = redInitialHand.Select(i => context.Beatmaps.Single(j => j.Guid == i.Guid)).ToList(),
+        };
+        
+        var blueHandData = new MatchHand()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            InitialCards = blueInitialHand.Select(i => context.Beatmaps.Find(i.Guid)!).ToList(),
+        };
+        
+        context.MatchHands.Add(redHandData);
+        context.MatchHands.Add(blueHandData);
+
+        context.SaveChanges();
 
         var matchInfo = new MatchInfo
         {
@@ -26,6 +44,8 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
             StartTime = DateTimeOffset.UtcNow,
             RedPlayer = redUserModel,
             BluePlayer = blueUserModel,
+            RedPlayerHand = redHandData,
+            BluePlayerHand = blueHandData,
         };
 
         context.MatchData.Add(matchInfo);
@@ -33,6 +53,22 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         context.SaveChanges();
 
         return new MatchProgressionDataHelper(this, guid);
+    }
+
+    public void SubmitHandDataPostDiscard(string matchGuid, CCBeatmapData[] redHand, CCBeatmapData[] blueHand)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var match = context.MatchData
+            .Include(i => i.RedPlayerHand).ThenInclude(j => j!.FinalCards)
+            .Include(i => i.BluePlayerHand).ThenInclude(j => j!.FinalCards)
+            .Single(i => i.Guid == matchGuid);
+        
+        match.RedPlayerHand?.FinalCards = redHand.Select(i => context.Beatmaps.Find(i.Guid)).ToList()!;
+        match.BluePlayerHand?.FinalCards = blueHand.Select(i => context.Beatmaps.Find(i.Guid)).ToList()!;
+        
+        context.SaveChanges();
     }
 
     public MatchInfoDTO[] GetPlayerRecentMatches(string platformId)
@@ -93,7 +129,15 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
                 .ThenInclude(p => p.BlueScore)
                 .Include(p => p.RedPlayer)
                 .ThenInclude(p => p.CompetetiveStatistics)
-                .Include(p => p.BluePlayer);
+                .Include(p => p.BluePlayer)
+                .Include(p => p.RedPlayerHand)
+                .ThenInclude(p => p!.InitialCards)
+                .Include(p => p.RedPlayerHand)
+                .ThenInclude(p => p!.FinalCards)
+                .Include(p => p.BluePlayerHand)
+                .ThenInclude(p => p!.InitialCards)
+                .Include(p => p.BluePlayerHand)
+                .ThenInclude(p => p!.FinalCards);
         
         return matches.Where(i => i.EloTransfer != null && i.Unfinished != null);
     }
@@ -183,6 +227,8 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
             matchInfo.Guid,
             UserData.GetFullUserProfileFromModel(matchInfo.RedPlayer, context, configHelper),
             UserData.GetFullUserProfileFromModel(matchInfo.BluePlayer, context, configHelper),
+            new MatchHandDTO(matchInfo.RedPlayerHand!.InitialCards.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray(), matchInfo.RedPlayerHand.FinalCards?.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray()),
+            new MatchHandDTO(matchInfo.BluePlayerHand!.InitialCards.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray(), matchInfo.BluePlayerHand.FinalCards?.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray()),
             matchInfo.Unfinished!.Value,
             matchInfo.EloTransfer!.Value,
             matchInfo.StartTime,

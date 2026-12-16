@@ -18,6 +18,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<UserFlair> UserFlairs => Set<UserFlair>();
     public DbSet<AuthState> AuthStates => Set<AuthState>();
     public DbSet<PooledBeatmap> PooledBeatmaps => Set<PooledBeatmap>();
+    public DbSet<MatchHand> MatchHands => Set<MatchHand>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -29,6 +30,14 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<MatchHand>(entity =>
+        {
+            entity.ToTable("match_hands");
+
+            entity.HasMany(p => p.InitialCards).WithMany();
+            entity.HasMany(p => p.FinalCards).WithMany();
+        });
+        
         modelBuilder.Entity<AuthState>(entity =>
         {
             entity.ToTable("oauth_states");
@@ -109,6 +118,16 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<MatchInfo>(entity =>
         {
             entity.ToTable("matches");
+            
+            entity.HasOne(p => p.BluePlayerHand)
+                .WithOne()
+                .HasForeignKey<MatchInfo>(p => p.BluePlayerHandGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.HasOne(p => p.RedPlayerHand)
+                .WithOne()
+                .HasForeignKey<MatchInfo>(p => p.RedPlayerHandGuid)
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(p => p.Rounds)
                 .WithOne(p => p.Match)

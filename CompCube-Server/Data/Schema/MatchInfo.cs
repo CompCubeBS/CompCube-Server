@@ -21,6 +21,16 @@ public class MatchInfo
     
     public int? EloTransfer { get; set; }
     
+    public MatchHand? RedPlayerHand { get; set; }
+    
+    [MaxLength(36)]
+    public string? RedPlayerHandGuid { get; set; }
+    
+    public MatchHand? BluePlayerHand { get; set; }
+    
+    [MaxLength(36)]
+    public string? BluePlayerHandGuid { get; set; }
+    
     [Required]
     public required DateTimeOffset StartTime { get; set; }
 

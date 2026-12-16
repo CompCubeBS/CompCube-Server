@@ -51,7 +51,7 @@ public class GameMatch(
         _blue = new MatchPlayer(blue, new DealerV0(beatmapPoolData), false);
 
         if (_matchSettings.LogMatch)
-            _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile);
+            _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile, _red.AvailablePicks.ToArray(), _blue.AvailablePicks.ToArray());
         
         _matchEloSubmissionController = new MatchEloSubmissionController(matchSettings, userData, _matchProgressionDataHelper);
     }
@@ -79,6 +79,8 @@ public class GameMatch(
                 _red.StartAndWaitForDiscardPhaseToComplete(_blue.UserProfile),
                 _blue.StartAndWaitForDiscardPhaseToComplete(_red.UserProfile)
             ).WaitAsync(_cts.Token);
+            
+            _matchProgressionDataHelper?.SubmitFinalHandData(_red.AvailablePicks.ToArray(), _blue.AvailablePicks.ToArray());
 
             while (true)
             {
