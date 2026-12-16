@@ -51,7 +51,7 @@ public class GameMatch(
         _blue = new MatchPlayer(blue, new DealerV0(beatmapPoolData), false);
 
         if (_matchSettings.LogMatch)
-            _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile);
+            _matchProgressionDataHelper = matchData.CreateInitialMatchData(_red.UserProfile, _blue.UserProfile, _red.AvailablePicks.ToArray(), _blue.AvailablePicks.ToArray());
         
         _matchEloSubmissionController = new MatchEloSubmissionController(matchSettings, userData, _matchProgressionDataHelper);
     }

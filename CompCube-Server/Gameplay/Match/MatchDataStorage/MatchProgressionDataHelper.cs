@@ -9,9 +9,7 @@ public class MatchProgressionDataHelper(MatchData matchData, string matchGuid)
 
     private readonly List<RoundInfo> _rounds = [];
 
-    public void SubmitInitialHandData(List<CCBeatmapData> red, List<CCBeatmapData> blue) => matchData.SubmitInitialHandData(matchGuid, red.ToArray(), blue.ToArray());
-
-    public void SubmitFinalHandData(List<CCBeatmapData> red, List<CCBeatmapData> blue) => matchData.SubmitHandDataPostDiscard(matchGuid, red.ToArray(), blue.ToArray());
+    private void SubmitFinalHandData(CCBeatmapData[] red, CCBeatmapData[] blue) => matchData.SubmitHandDataPostDiscard(matchGuid, red, blue);
 
     public void AddRound(RoundInfo roundInfo)
     {

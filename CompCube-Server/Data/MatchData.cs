@@ -11,7 +11,7 @@ namespace CompCube_Server.Data;
 
 public class MatchData(IServiceScopeFactory serviceScopeFactory)
 {
-    public MatchProgressionDataHelper CreateInitialMatchData(UserProfile red, UserProfile blue)
+    public MatchProgressionDataHelper CreateInitialMatchData(UserProfile red, UserProfile blue, CCBeatmapData[] redInitialHand, CCBeatmapData[] blueInitialHand)
     {
         using var scope = serviceScopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -20,6 +20,25 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         var blueUserModel = context.Users.Single(i => i.PlatformId == blue.PlatformId);
 
         var guid = Guid.NewGuid().ToString();
+        
+        var redHandData = new MatchHand()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            InitialCards = redInitialHand.Select(i => context.Beatmaps.Single(j => j.Guid == i.Guid)).ToList(),
+            MatchGuid = guid
+        };
+        
+        var blueHandData = new MatchHand()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            InitialCards = blueInitialHand.Select(i => context.Beatmaps.Find(i.Guid)!).ToList(),
+            MatchGuid = guid
+        };
+        
+        context.MatchHands.Add(redHandData);
+        context.MatchHands.Add(blueHandData);
+
+        context.SaveChanges();
 
         var matchInfo = new MatchInfo
         {
@@ -27,6 +46,8 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
             StartTime = DateTimeOffset.UtcNow,
             RedPlayer = redUserModel,
             BluePlayer = blueUserModel,
+            RedPlayerHand = redHandData,
+            BluePlayerHand = blueHandData,
         };
 
         context.MatchData.Add(matchInfo);
@@ -34,38 +55,6 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         context.SaveChanges();
 
         return new MatchProgressionDataHelper(this, guid);
-    }
-
-    public void SubmitInitialHandData(string matchGuid, CCBeatmapData[] redHand, CCBeatmapData[] blueHand)
-    {
-        using var scope = serviceScopeFactory.CreateScope();
-        using var context = scope.ServiceProvider.GetService<DataContext>()!;
-        
-        var match = context.MatchData.Include(p => p.RedPlayerHand).Include(p => p.BluePlayerHand).Single(i => i.Guid == matchGuid);
-
-        var redHandData = new MatchHand()
-        {
-            Guid = Guid.NewGuid().ToString(),
-            InitialCards = redHand.Select(i => context.Beatmaps.Single(j => j.Guid == i.Guid)).ToList(),
-            Match = match
-        };
-        
-        var blueHandData = new MatchHand()
-        {
-            Guid = Guid.NewGuid().ToString(),
-            InitialCards = blueHand.Select(i => context.Beatmaps.Find(i.Guid)!).ToList(),
-            Match = match
-        };
-        
-        context.MatchHands.Add(redHandData);
-        context.MatchHands.Add(blueHandData);
-
-        context.SaveChanges();
-        
-        match.RedPlayerHand = redHandData;
-        match.BluePlayerHand = blueHandData;
-
-        context.SaveChanges();
     }
 
     public void SubmitHandDataPostDiscard(string matchGuid, CCBeatmapData[] redHand, CCBeatmapData[] blueHand)

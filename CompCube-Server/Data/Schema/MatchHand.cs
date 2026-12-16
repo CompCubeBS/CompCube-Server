@@ -13,10 +13,9 @@ public class MatchHand
 
     public List<Beatmap>? FinalCards { get; set; } = [];
     
-    [Required]
-    public required MatchInfo Match { get; set; }
+    public MatchInfo Match { get; set; }
     
     [MaxLength(36)]
     [Required]
-    public string MatchGuid { get; set; }
+    public required string MatchGuid { get; set; }
 }
