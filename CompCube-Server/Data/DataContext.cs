@@ -18,6 +18,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<UserFlair> UserFlairs => Set<UserFlair>();
     public DbSet<AuthState> AuthStates => Set<AuthState>();
     public DbSet<PooledBeatmap> PooledBeatmaps => Set<PooledBeatmap>();
+    public DbSet<MatchHand> MatchHands => Set<MatchHand>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -29,6 +30,13 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<MatchHand>(entity =>
+        {
+            entity.ToTable("match_hands");
+            
+            
+        });
+        
         modelBuilder.Entity<AuthState>(entity =>
         {
             entity.ToTable("oauth_states");

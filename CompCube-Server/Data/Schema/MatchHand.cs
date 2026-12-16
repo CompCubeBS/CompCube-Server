@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CompCube_Server.Data.Schema;
 
-public class MatchHandData
+public class MatchHand
 {
     [Key]
     [Required]
