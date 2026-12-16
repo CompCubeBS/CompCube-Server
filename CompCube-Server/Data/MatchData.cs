@@ -129,7 +129,15 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
                 .ThenInclude(p => p.BlueScore)
                 .Include(p => p.RedPlayer)
                 .ThenInclude(p => p.CompetetiveStatistics)
-                .Include(p => p.BluePlayer);
+                .Include(p => p.BluePlayer)
+                .Include(p => p.RedPlayerHand)
+                .ThenInclude(p => p!.InitialCards)
+                .Include(p => p.RedPlayerHand)
+                .ThenInclude(p => p!.FinalCards)
+                .Include(p => p.BluePlayerHand)
+                .ThenInclude(p => p!.InitialCards)
+                .Include(p => p.BluePlayerHand)
+                .ThenInclude(p => p!.FinalCards);
         
         return matches.Where(i => i.EloTransfer != null && i.Unfinished != null);
     }
@@ -219,6 +227,8 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
             matchInfo.Guid,
             UserData.GetFullUserProfileFromModel(matchInfo.RedPlayer, context, configHelper),
             UserData.GetFullUserProfileFromModel(matchInfo.BluePlayer, context, configHelper),
+            new MatchHandDTO(matchInfo.RedPlayerHand!.InitialCards.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray(), matchInfo.RedPlayerHand.FinalCards?.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray()),
+            new MatchHandDTO(matchInfo.BluePlayerHand!.InitialCards.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray(), matchInfo.BluePlayerHand.FinalCards?.Select(BeatmapPoolData.GetBeatmapInfoFromDTO).ToArray()),
             matchInfo.Unfinished!.Value,
             matchInfo.EloTransfer!.Value,
             matchInfo.StartTime,
