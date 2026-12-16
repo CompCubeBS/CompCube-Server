@@ -1,4 +1,5 @@
 using CompCube_Models.Models.ClientData;
+using CompCube_Models.Models.Map;
 using CompCube_Models.Models.Match;
 using CompCube_Server.Config;
 using CompCube_Server.Data.Schema;
@@ -33,6 +34,54 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         context.SaveChanges();
 
         return new MatchProgressionDataHelper(this, guid);
+    }
+
+    public void SubmitInitialHandData(string matchGuid, CCBeatmapData[] redHand, CCBeatmapData[] blueHand)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var match = context.MatchData.Include(p => p.RedPlayerHand).Include(p => p.BluePlayerHand).Single(i => i.Guid == matchGuid);
+
+        var redHandData = new MatchHand()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            InitialCards = redHand.Select(i => context.Beatmaps.Single(j => j.Guid == i.Guid)).ToList(),
+            Match = match
+        };
+        
+        var blueHandData = new MatchHand()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            InitialCards = blueHand.Select(i => context.Beatmaps.Find(i.Guid)!).ToList(),
+            Match = match
+        };
+        
+        context.MatchHands.Add(redHandData);
+        context.MatchHands.Add(blueHandData);
+
+        context.SaveChanges();
+        
+        match.RedPlayerHand = redHandData;
+        match.BluePlayerHand = blueHandData;
+
+        context.SaveChanges();
+    }
+
+    public void SubmitHandDataPostDiscard(string matchGuid, CCBeatmapData[] redHand, CCBeatmapData[] blueHand)
+    {
+        using var scope = serviceScopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var match = context.MatchData
+            .Include(i => i.RedPlayerHand).ThenInclude(j => j!.FinalCards)
+            .Include(i => i.BluePlayerHand).ThenInclude(j => j!.FinalCards)
+            .Single(i => i.Guid == matchGuid);
+        
+        match.RedPlayerHand?.FinalCards = redHand.Select(i => context.Beatmaps.Find(i.Guid)).ToList()!;
+        match.BluePlayerHand?.FinalCards = blueHand.Select(i => context.Beatmaps.Find(i.Guid)).ToList()!;
+        
+        context.SaveChanges();
     }
 
     public MatchInfoDTO[] GetPlayerRecentMatches(string platformId)

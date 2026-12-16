@@ -9,11 +9,9 @@ public class MatchHand
     [MaxLength(36)]
     public required string Guid { get; set; }
 
-    [Required] 
-    public required List<Beatmap> InitialCards { get; set; } = [];
+    public List<Beatmap> InitialCards { get; set; } = [];
 
-    [Required] 
-    public required List<Beatmap> FinalCards { get; set; } = [];
+    public List<Beatmap>? FinalCards { get; set; } = [];
     
     [Required]
     public required MatchInfo Match { get; set; }
