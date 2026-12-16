@@ -79,6 +79,8 @@ public class GameMatch(
                 _red.StartAndWaitForDiscardPhaseToComplete(_blue.UserProfile),
                 _blue.StartAndWaitForDiscardPhaseToComplete(_red.UserProfile)
             ).WaitAsync(_cts.Token);
+            
+            _matchProgressionDataHelper?.SubmitFinalHandData(_red.AvailablePicks.ToArray(), _blue.AvailablePicks.ToArray());
 
             while (true)
             {
