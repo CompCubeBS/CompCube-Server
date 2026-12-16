@@ -33,6 +33,9 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<MatchHand>(entity =>
         {
             entity.ToTable("match_hands");
+
+            entity.HasMany(p => p.InitialCards).WithMany();
+            entity.HasMany(p => p.FinalCards).WithMany();
         });
         
         modelBuilder.Entity<AuthState>(entity =>
