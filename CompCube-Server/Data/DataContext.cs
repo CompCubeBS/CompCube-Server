@@ -33,8 +33,6 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<MatchHand>(entity =>
         {
             entity.ToTable("match_hands");
-            
-            
         });
         
         modelBuilder.Entity<AuthState>(entity =>
@@ -117,6 +115,16 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<MatchInfo>(entity =>
         {
             entity.ToTable("matches");
+            
+            entity.HasOne(p => p.BluePlayerHand)
+                .WithOne(p => p.Match)
+                .HasForeignKey<MatchHand>(p => p.MatchGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.HasOne(p => p.RedPlayerHand)
+                .WithOne(p => p.Match)
+                .HasForeignKey<MatchHand>(p => p.MatchGuid)
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(p => p.Rounds)
                 .WithOne(p => p.Match)

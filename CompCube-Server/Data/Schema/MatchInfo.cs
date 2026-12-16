@@ -28,6 +28,7 @@ public class MatchInfo
     [Required]
     public string RedPlayerHandGuid { get; set; }
     
+    [Required]
     public required MatchHand BluePlayerHand { get; set; }
     
     [MaxLength(36)]
