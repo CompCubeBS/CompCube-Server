@@ -11,8 +11,8 @@ public class LeaderboardApiController(UserData userData) : ControllerBase
 {
     [HttpGet("api/leaderboard/range/")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<UserProfile[]> GetLeaderboardRange(int start, int range) =>
-        userData.GetLeaderboardRange(start, range).ToArray();
+    public ActionResult<UserProfile[]> GetLeaderboardRange(int start, int range, string? countryFilter) =>
+        userData.GetLeaderboardRange(start, range, -1, countryFilter).ToArray();
 
     [HttpGet("/api/leaderboard/aroundUser/{userId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
