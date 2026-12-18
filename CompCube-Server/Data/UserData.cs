@@ -101,7 +101,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         return players;
     }
 
-    public List<UserProfile> GetLeaderboardRange(int start, int range, int season = -1)
+    public List<UserProfile> GetLeaderboardRange(int start, int range, int season = -1, string? countryFilter = null)
     {
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -117,6 +117,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             .Where(i => i.CompetetiveStatistics.Any(j => j.Season == season))
             .Where(p => p.CompetetiveStatistics.Single(i => i.Season == season).TotalGamesPlayed > 0)
             .OrderByDescending(i => i.CompetetiveStatistics.Single(j => j.Season == season).Elo)
+            .Where(p => countryFilter == null || p.Country == countryFilter)
             .Skip(start)
             .Take(range)
             .ToArray();
