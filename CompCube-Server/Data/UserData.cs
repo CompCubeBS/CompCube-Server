@@ -25,6 +25,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             0,
             0,
             0,
+            0,
             0
             )
         );
@@ -529,19 +530,24 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
                 competitiveStats!.Season, 
                 competitiveStats.Elo, 
                 competitiveStats.TotalGamesPlayed > 0 && !user.Banned ? GetRankFromElo(competitiveStats.Elo, competitiveStats.Season, context) : 0,
+                competitiveStats.TotalGamesPlayed > 0 && !user.Banned ? GetRankFromElo(competitiveStats.Elo, competitiveStats.Season, context, user.Country) : 0,
                 competitiveStats.Wins,
                 competitiveStats.TotalGamesPlayed,
                 competitiveStats.WinStreak,
                 competitiveStats.BestWinStreak));
     }
     
-    private static int GetRankFromElo(int elo, int season, DataContext context)
+    private static int GetRankFromElo(int elo, int season, DataContext context, string? countryFilter = null)
     {
-        return context.CompetitiveStatistics.Include(i => i.User)
+        var players = context.CompetitiveStatistics.Include(i => i.User)
             .Where(i => i.Season == season)
             .Where(i => !i.User.Banned)
-            .Where(i => i.TotalGamesPlayed > 0)
-            .Count(i => i.Elo > elo) + 1;
+            .Where(i => i.TotalGamesPlayed > 0);
+        
+        if (countryFilter != null)
+            players = players.Where(i => i.User.Country == countryFilter);
+
+        return players.Count(i => i.Elo > elo) + 1;
     }
 
     private static CompetitiveInfo GetCompetitiveInfoFromModel(CompetetiveStatistics info,
@@ -549,6 +555,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         info.Season,
         info.Elo,
         GetRankFromElo(info.Elo, info.Season, context),
+        GetRankFromElo(info.Elo, info.Season, context, info.User.Country),
         info.Wins,
         info.TotalGamesPlayed,
         info.WinStreak,
