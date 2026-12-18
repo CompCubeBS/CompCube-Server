@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace CompCube_Server.Data.Schema;
 
@@ -23,6 +24,11 @@ public class PlayerReport
     
     [MaxLength(64)]
     public required string Reason { get; set; }
+    
+    [MaxLength(36)]
+    public string AssociatedMatchGuid { get; set; }
+    
+    public required Match AssociatedMatch { get; set; }
 
     public required bool Resolved { get; set; }
 }
