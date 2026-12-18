@@ -1,0 +1,28 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace CompCube_Server.Data.Schema;
+
+public class PlayerReport
+{
+    [MaxLength(36)]
+    [Key]
+    public required string Guid { get; set; }
+    
+    [MaxLength(36)]
+    public string ReporterGuid { get; set; }
+    
+    public required User Reporter { get; set; }
+    
+    [MaxLength(36)]
+    public string TargetGuid { get; set; }
+    
+    public required User Target { get; set; }
+    
+    [Required]
+    public required DateTimeOffset Timestamp { get; set; }
+    
+    [MaxLength(64)]
+    public required string Reason { get; set; }
+
+    public required bool Resolved { get; set; }
+}
