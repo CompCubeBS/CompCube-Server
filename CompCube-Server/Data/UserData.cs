@@ -101,7 +101,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         return players;
     }
 
-    public List<UserProfile> GetLeaderboardRange(int start, int range, int season = -1, string? countryFilter = null)
+    public List<UserProfile> GetLeaderboardRange(int start, int range, int season = -1, string[]? countryFilter = null)
     {
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -111,13 +111,17 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
 
         range = Math.Min(range, 10);
 
-        var users = context.Users
+        var query = context.Users
             .Include(i => i.CompetetiveStatistics)
             .Include(i => i.Flairs)
             .Where(i => i.CompetetiveStatistics.Any(j => j.Season == season))
-            .Where(p => p.CompetetiveStatistics.Single(i => i.Season == season).TotalGamesPlayed > 0)
+            .Where(p => p.CompetetiveStatistics.Single(i => i.Season == season).TotalGamesPlayed > 0);
+
+        if (countryFilter is { Length: > 0 })
+            query = query.Where(p => countryFilter.Contains(p.Country));
+
+        var users = query
             .OrderByDescending(i => i.CompetetiveStatistics.Single(j => j.Season == season).Elo)
-            .Where(p => countryFilter == null || p.Country == countryFilter)
             .Skip(start)
             .Take(range)
             .ToArray();

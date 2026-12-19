@@ -11,8 +11,17 @@ public class LeaderboardApiController(UserData userData) : ControllerBase
 {
     [HttpGet("api/leaderboard/range/")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<UserProfile[]> GetLeaderboardRange(int start, int range, string? countryFilter) =>
-        userData.GetLeaderboardRange(start, range, -1, countryFilter).ToArray();
+    public ActionResult<UserProfile[]> GetLeaderboardRange(int start, int range, string? countryFilter = null)
+    {
+        var countryFilterArray = string.IsNullOrWhiteSpace(countryFilter)
+            ? null
+            : countryFilter
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(c => c.Equals("not set", StringComparison.OrdinalIgnoreCase) ? "" : c.ToUpperInvariant())
+                .ToArray();
+        return userData.GetLeaderboardRange(start, range, -1, countryFilterArray).ToArray();
+    }
+        
 
     [HttpGet("/api/leaderboard/aroundUser/{userId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
