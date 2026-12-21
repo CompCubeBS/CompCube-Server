@@ -19,6 +19,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<AuthState> AuthStates => Set<AuthState>();
     public DbSet<PooledBeatmap> PooledBeatmaps => Set<PooledBeatmap>();
     public DbSet<MatchHand> MatchHands => Set<MatchHand>();
+    public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -36,6 +37,25 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
 
             entity.HasMany(p => p.InitialCards).WithMany();
             entity.HasMany(p => p.FinalCards).WithMany();
+        });
+
+        modelBuilder.Entity<PlayerReport>(entity =>
+        {
+            entity.ToTable("reports");
+
+            entity.HasOne(p => p.AssociatedMatch)
+                .WithOne().HasForeignKey<PlayerReport>(p => p.AssociatedMatchGuid)
+                .OnDelete(DeleteBehavior.NoAction);
+            
+            entity.HasOne(p => p.Reporter)
+                .WithOne()
+                .HasForeignKey<PlayerReport>(p => p.ReporterGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.HasOne(p => p.Target)
+                .WithOne()
+                .HasForeignKey<PlayerReport>(p => p.TargetGuid)
+                .OnDelete(DeleteBehavior.Cascade);
         });
         
         modelBuilder.Entity<AuthState>(entity =>

@@ -126,7 +126,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             .Take(range)
             .ToArray();
 
-        return users.Select(i => GetUserProfileFromModel(i, season, context)).Where(i => i != null).ToList()!;
+        return users.Select(i => GetUserProfileFromModel(i, season, context)).ToList()!;
     }
 
     public List<UserProfile>? GetAroundUser(string platformId, int season = -1)
@@ -568,6 +568,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         );
     
     public static UserProfileFull GetFullUserProfileFromModel(User user, DataContext context, ConfigHelper helper) => new(
+        user.Guid,
         user.Username,
         user.PlatformId,
         user.BeatKhanaId,
