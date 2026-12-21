@@ -21,6 +21,10 @@ public class PlayerReport
     [Required]
     public required DateTimeOffset Timestamp { get; set; }
     
+    [Required]
+    [MaxLength(36)]
+    public required string Source { get; set; }
+    
     [MaxLength(64)]
     public required string Reason { get; set; }
     

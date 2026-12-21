@@ -9,6 +9,7 @@ public class PlayerReports(IServiceScopeFactory scopeFactory)
     public PlayerReportDTO AddPlayerReport(
         string reporterGuid, 
         string targetPlayerGuid, 
+        string source,
         string reason,
         string? associatedMatchGuid)
     {
@@ -34,7 +35,8 @@ public class PlayerReports(IServiceScopeFactory scopeFactory)
             AssociatedMatchGuid = associatedMatchGuid,
             Status = PlayerReport.ReportActionStatus.Unresolved,
             Reporter = reporter,
-            Target = target
+            Target = target,
+            Source = source
         };
         
         context.PlayerReports.Add(report);
@@ -81,5 +83,5 @@ public class PlayerReports(IServiceScopeFactory scopeFactory)
     }
 
     public static PlayerReportDTO ConvertFromModel(PlayerReport report) => 
-        new(report.Guid, report.ReporterGuid, report.TargetGuid, report.Timestamp, report.Reason, report.AssociatedMatchGuid, report.Status);
+        new(report.Guid, report.ReporterGuid, report.TargetGuid, report.Timestamp, report.Source, report.Reason, report.AssociatedMatchGuid, report.Status);
 }

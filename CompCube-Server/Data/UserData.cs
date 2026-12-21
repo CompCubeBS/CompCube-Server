@@ -564,6 +564,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         );
     
     public static UserProfileFull GetFullUserProfileFromModel(User user, DataContext context, ConfigHelper helper) => new(
+        user.Guid,
         user.Username,
         user.PlatformId,
         user.BeatKhanaId,
