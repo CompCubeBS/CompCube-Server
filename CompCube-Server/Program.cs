@@ -140,6 +140,7 @@ public class Program
         services.AddSingleton<UserFlairData>();
         services.AddSingleton<MatchData>();
         services.AddSingleton<ScoresData>();
+        services.AddSingleton<PlayerReports>();
         
         services.AddSingleton<ServerStatusManager>();
         
