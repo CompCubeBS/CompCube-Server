@@ -30,5 +30,10 @@ public class PlayerReport
     
     public required Match AssociatedMatch { get; set; }
 
-    public required bool Resolved { get; set; }
+    public enum ReportActionStatus
+    {
+        ActionTaken,
+        NoActionTaken,
+        Unresolved
+    }
 }
