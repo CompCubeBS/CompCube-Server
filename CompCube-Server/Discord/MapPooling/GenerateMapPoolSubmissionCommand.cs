@@ -10,7 +10,7 @@ namespace CompCube_Server.Discord.MapPooling;
 public class GenerateMapPoolSubmissionCommand() : ApplicationCommandModule<ApplicationCommandContext>
 {
     [SlashCommand("createmapsubmissionmessage", "Create a new map submission message", DefaultGuildPermissions = Permissions.Administrator)]
-    public InteractionMessageProperties CreateMapSubmissionMessage()
+    public InteractionMessageProperties CreateMapSubmissionMessage(string message)
     {
         return new InteractionMessageProperties()
         {
@@ -19,7 +19,7 @@ public class GenerateMapPoolSubmissionCommand() : ApplicationCommandModule<Appli
                 new EmbedProperties
                 {
                     Title = "Pool Submission",
-                    Description = "test",
+                    Description = message,
                 }
             ],
             Components =
