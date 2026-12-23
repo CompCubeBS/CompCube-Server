@@ -111,9 +111,12 @@ public class StandardCompetitiveQueue : StandardQueue
             a.Client.OnDisconnected -= OnClientDisconnected;
             b.Client.OnDisconnected -= OnClientDisconnected;
 
+            var highestEloClient = a.Client.UserProfile.CompetitiveStats.Elo >= b.Client.UserProfile.CompetitiveStats.Elo ? a : b;
+            var lowestEloClient = a.Client.UserProfile.CompetitiveStats.Elo < b.Client.UserProfile.CompetitiveStats.Elo ? a : b;
+
             var match = _gameMatchFactory.CreateNewMatch(
-                a.Client,
-                b.Client,
+                lowestEloClient.Client,
+                highestEloClient.Client,
                 new MatchSettings(true, true, 100)
             );
 
