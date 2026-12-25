@@ -444,7 +444,6 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
             user.Flairs = [];
             
             assignedFlairs = [];
-            context.SaveChanges();
             
             return true;
         }

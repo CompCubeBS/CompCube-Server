@@ -94,7 +94,6 @@ public class BeatmapPoolData(IServiceScopeFactory scopeFactory, ILogger<BeatmapP
                 Maps = []
             };
             context.Pools.Add(poolZero);
-            context.SaveChanges();
         }
 
         beatmap.Pools = [poolZero];
