@@ -36,8 +36,6 @@ public class MatchData(IServiceScopeFactory serviceScopeFactory)
         context.MatchHands.Add(redHandData);
         context.MatchHands.Add(blueHandData);
 
-        context.SaveChanges();
-
         var matchInfo = new MatchInfo
         {
             Guid = guid,
