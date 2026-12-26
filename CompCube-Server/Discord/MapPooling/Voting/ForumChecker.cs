@@ -101,6 +101,8 @@ public class ForumChecker
 
     public async Task DenyMap(GuildThread forumThread, PooledBeatmap beatmap, MapThreadUpvotes voteState, bool inactivity = false)
     {
+        _logger.LogInformation("hello");
+        
         await _mapLog.LogDeniedBeatmap(forumThread, inactivity);
         
         await forumThread.SendMessageAsync(new MessageProperties()
