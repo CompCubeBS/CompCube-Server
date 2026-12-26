@@ -118,7 +118,11 @@ public class ForumChecker
 
     public async Task DenyMap(PooledBeatmap beatmap, MapThreadUpvotes voteState)
     {
+<<<<<<< Updated upstream
         var forumThread = (await _restClient.GetActiveGuildThreadsAsync(_configHelper.GuildId)).FirstOrDefault(i => i.Id == beatmap.ThreadId);
+=======
+        await _mapLog.LogDeniedBeatmap(forumThread, inactivity);
+>>>>>>> Stashed changes
         
         if (forumThread == null)
             throw new Exception("No active thread found.");
