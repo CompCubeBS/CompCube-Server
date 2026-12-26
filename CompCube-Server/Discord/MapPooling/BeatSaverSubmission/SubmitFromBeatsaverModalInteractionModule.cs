@@ -116,7 +116,13 @@ public class SubmitFromBeatsaverModalInteractionModule(
             Embeds = [
                 new EmbedProperties()
                 {
-                    Description = $"React to the forum post to vote on the map\n👍 to upvote\n👎 to downvote",
+                    Description = $"React to the forum post to vote on the map\n👍 to upvote\n👎 to downvote\nChroviewer: https://chroviewer.com/?map={bsr}&difficulty={diffEnum switch {
+                        CCBeatmapData.DifficultyType.Easy => 1, 
+                        CCBeatmapData.DifficultyType.Normal => 3, 
+                        CCBeatmapData.DifficultyType.Hard => 5, 
+                        CCBeatmapData.DifficultyType.Expert => 7, 
+                        CCBeatmapData.DifficultyType.ExpertPlus => 9
+                        }}",
                 }
             ]
         });
