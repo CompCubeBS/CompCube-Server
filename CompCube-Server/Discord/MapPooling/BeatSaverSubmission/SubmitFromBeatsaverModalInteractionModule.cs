@@ -61,13 +61,18 @@ public class SubmitFromBeatsaverModalInteractionModule(
         var poolingChannelId = config.GetSection("Discord").GetSection("PoolingChannelIds").GetValue<ulong>(category);
 
         var mapper = beatSaverBeatmap["metadata"]!.Value<string>("levelAuthorName");
+
+        var threadTitle = beatSaverBeatmap.Value<string>("name")!;
+
+        if (threadTitle.Length >= 100)
+            threadTitle = threadTitle[..97] + "...";
         
         var forumThread = await client.CreateForumGuildThreadAsync(poolingChannelId, new ForumGuildThreadProperties($"({beatSaverBeatmap["metadata"]!.Value<string>("levelAuthorName")}) {beatSaverBeatmap.Value<string>("name")}", new ForumGuildThreadMessageProperties
         {
             Embeds = [new EmbedProperties
             {
                 Image = new EmbedImageProperties(beatSaverBeatmap["versions"]![0]!.Value<string>("coverURL")),
-                Title = beatSaverBeatmap.Value<string>("name"),
+                Title = threadTitle,
                 // Description = beatSaverBeatmap.Description,
                 Fields = [new EmbedFieldProperties
                     {
