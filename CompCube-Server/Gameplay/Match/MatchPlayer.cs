@@ -14,7 +14,7 @@ public class MatchPlayer : IDisposable
 
     public float Health { get; private set; } = 1f;
 
-    public int RemainingReplays { get; private set; } = 1;
+    public int RemainingReplays { get; private set; } = 0;
     
     public bool IsRed { get; }
 
