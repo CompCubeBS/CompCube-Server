@@ -7,6 +7,32 @@ namespace CompCube_Server.Data;
 
 public class SuggestionsData(IServiceScopeFactory scopeFactory)
 {
+    public bool PostSuggestion(string beatmapHash, CCBeatmapData.DifficultyType difficulty,
+        CCBeatmapData.Category category, UserProfileFull suggesterProfile)
+    {
+        using var scope = scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+
+        var suggester = context.Users.Find(suggesterProfile.Guid);
+
+        if (suggester == null)
+            return false;
+
+        context.BeatmapSuggestions.Add(new BeatmapSuggestion()
+        {
+            Guid = Guid.NewGuid().ToString(),
+            BeatmapHash = beatmapHash,
+            BeatmapDifficulty = difficulty,
+            BeatmapCategory = category,
+            Suggester = suggester,
+            WasUsed = false,
+            DateSuggested = DateTimeOffset.UtcNow
+        });
+        
+        context.SaveChanges();
+        return true;
+    }
+    
     public BeatmapSuggestionDTO? SetUsed(string guid)
     {
         using var scope = scopeFactory.CreateScope();
