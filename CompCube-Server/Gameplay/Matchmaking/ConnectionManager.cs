@@ -40,9 +40,9 @@ public partial class ConnectionManager(
         var userId = HttpContext.Request.Headers["UserId"].FirstOrDefault();
         var ticketStr = HttpContext.Request.Headers["Ticket"].FirstOrDefault();
         var platform = HttpContext.Request.Headers["Platform"].FirstOrDefault();
-        var region = HttpContext.Request.Headers["Region"].FirstOrDefault();
+        var region = HttpContext.Request.Headers["CF-IPCountry"].FirstOrDefault();
 
-        if (ticketStr == null || userId == null || platform == null || !int.TryParse(platform, out var platformAsInt) || (platformAsInt != 0 && platformAsInt != 1) || region == null)
+        if (ticketStr == null || userId == null || platform == null || !int.TryParse(platform, out var platformAsInt) || (platformAsInt != 0 && platformAsInt != 1))
         {
             await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Bad request!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
             await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
@@ -58,7 +58,13 @@ public partial class ConnectionManager(
         if (platformEnum == AuthenticationContext.AuthenticationProvider.Oculus)
             authenticator = oculusUserAuthenticationService;
 
-        await authenticator.AuthenticateUser(new AuthenticationContext(ticket, ulong.Parse(userId), platformEnum, region, HttpContext.RequestAborted));
+        if (!await authenticator.AuthenticateUser(new AuthenticationContext(ticket, ulong.Parse(userId), platformEnum,
+                region ?? "", HttpContext.RequestAborted)))
+        {
+            await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Failed to authenticate!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
+            await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            return;
+        }
         
         if (_connectedClients.Any(i => i.UserProfile.PlatformId == userId))
         {
