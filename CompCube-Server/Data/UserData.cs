@@ -246,9 +246,9 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
                 Guid = Guid.NewGuid().ToString(),
                 PlatformId = platformId.ToString(),
                 Username = username,
-                AvatarUrl = $"https://cdn.scoresaber.com/avatars/{platformId}.jpg",
+                AvatarUrl = avatarUrl,
                 Banned = false,
-                Country = "",
+                Country = country,
                 Permissions = [],
                 Created = DateTimeOffset.UtcNow,
                 Updated = DateTimeOffset.UtcNow,
@@ -260,6 +260,8 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         else
         {
             user.Username = username;
+            user.AvatarUrl = avatarUrl;
+            user.Country = country;
         }
         
         context.SaveChanges();
