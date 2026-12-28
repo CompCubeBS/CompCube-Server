@@ -1,10 +1,6 @@
-﻿using BeatSaverSharp;
-using BeatSaverSharp.Models;
-using CompCube_Server.Api.Controllers;
-using CompCube_Server.Data;
-using Newtonsoft.Json.Linq;
+﻿using Newtonsoft.Json.Linq;
 
-namespace CompCube_Server.Api.BeatSaver;
+namespace CompCube_Server.Services;
 
 public class BeatSaverService(ILogger<BeatSaverService> logger)
 {

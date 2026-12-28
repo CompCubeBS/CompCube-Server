@@ -36,4 +36,9 @@
       </Reference>
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Api\Services\" />
+      <Folder Include="Services\Auth\" />
+    </ItemGroup>
+
 </Project>
