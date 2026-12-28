@@ -19,7 +19,7 @@ public class SteamService : IDisposable
 
     public async Task<SteamUser?> GetProfile(ulong steamId)
     {
-        var response = await _httpClient.GetAsync($"https://steampowered.com{_config.SteamWebApiKey}&steamids={steamId}");
+        var response = await _httpClient.GetAsync($"https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={_config.SteamWebApiKey}&steamids={steamId}");
 
         if (!response.IsSuccessStatusCode)
             return null;

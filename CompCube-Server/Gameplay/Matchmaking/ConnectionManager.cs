@@ -4,6 +4,7 @@ using CompCube_Server.Config;
 using CompCube_Server.Data;
 using CompCube_Server.Interfaces;
 using CompCube_Server.Services;
+using CompCube_Server.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,13 +18,12 @@ public partial class ConnectionManager(
     ClientFactory clientFactory,
     TimeoutManager timeoutManager,
     ConfigHelper config,
-    BeatKhanaService beatKhanaService)
+    SteamUserAuthenticationService steamUserAuthenticationService)
     : ControllerBase
 {
     private readonly List<IConnectedClient> _connectedClients = [];
 
     [Route("queue/{queueName}")]
-    [Authorize]
     public async Task HandleWebSocket(string queueName)
     {
         if (!HttpContext.WebSockets.IsWebSocketRequest)
@@ -32,18 +32,31 @@ public partial class ConnectionManager(
             return;
         }
         
+        
+        
         var websocket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        
+        var userId = HttpContext.Request.Headers["UserId"].FirstOrDefault();
+        var ticketStr = HttpContext.Request.Headers["Ticket"].FirstOrDefault();
+        var platform = HttpContext.Request.Headers["Platform"].FirstOrDefault();
 
-        if (User.Identity is not { IsAuthenticated: true })
+        if (ticketStr == null || userId == null || platform == null || !int.TryParse(platform, out var platformAsInt) || (platformAsInt != 0 && platformAsInt != 1))
         {
-            HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Invalid headers!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
+            await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
             return;
         }
+        
+        var ticket = Convert.FromBase64String(ticketStr);
 
-        var user = userData.UpsertFromBeatKhanaToken(User);
+        var platformEnum = (AuthenticationContext.AuthenticationProvider) platformAsInt;
 
-        var userId = user.PlatformId;
-        var username = user.UserName;
+        IUserAuthenticationService authenticator = steamUserAuthenticationService;
+
+        if (platformEnum == AuthenticationContext.AuthenticationProvider.Oculus)
+            throw new NotImplementedException();
+
+        await authenticator.AuthenticateUser(new AuthenticationContext(ticket, ulong.Parse(userId), platformEnum, HttpContext.RequestAborted));
         
         if (_connectedClients.Any(i => i.UserProfile.PlatformId == userId))
         {
@@ -96,7 +109,7 @@ public partial class ConnectionManager(
         
         queue.AddClientToPool(connectedClient);
         
-        LogUsernameUseridJoinedQueueQueue(logger, username, userId, queue);
+        LogUsernameUseridJoinedQueueQueue(logger, userInfo.UserName, userId, queue);
         
         await tcs.Task;
     }

@@ -151,7 +151,7 @@ public class Program
         
         services.AddSingleton<SteamService>();
 
-        services.AddSingleton<IUserAuthenticationService, SteamUserAuthenticationService>();
+        services.AddSingleton<SteamUserAuthenticationService>();
 
         services.AddSingleton<GameMatchFactory>();
         services.AddSingleton<ClientFactory>();
