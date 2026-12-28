@@ -18,7 +18,8 @@ public partial class ConnectionManager(
     ClientFactory clientFactory,
     TimeoutManager timeoutManager,
     ConfigHelper config,
-    SteamUserAuthenticationService steamUserAuthenticationService)
+    SteamUserAuthenticationService steamUserAuthenticationService,
+    OculusUserAuthenticationService oculusUserAuthenticationService)
     : ControllerBase
 {
     private readonly List<IConnectedClient> _connectedClients = [];
@@ -55,7 +56,7 @@ public partial class ConnectionManager(
         IUserAuthenticationService authenticator = steamUserAuthenticationService;
 
         if (platformEnum == AuthenticationContext.AuthenticationProvider.Oculus)
-            throw new NotImplementedException();
+            authenticator = oculusUserAuthenticationService;
 
         await authenticator.AuthenticateUser(new AuthenticationContext(ticket, ulong.Parse(userId), platformEnum, region, HttpContext.RequestAborted));
         
