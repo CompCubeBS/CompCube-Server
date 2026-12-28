@@ -2,6 +2,7 @@ using CompCube_Models.Models.ClientData;
 using CompCube_Models.Models.Map;
 using CompCube_Server.Config;
 using CompCube_Server.Data.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace CompCube_Server.Data;
 
@@ -38,7 +39,7 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
         
-        var beatmap = context.BeatmapSuggestions.Find(guid);
+        var beatmap = context.BeatmapSuggestions.Include(p => p.Suggester).FirstOrDefault(p => p.Guid == guid);
         
         if (beatmap == null)
             return null;
@@ -55,7 +56,7 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
         
-        var beatmap = context.BeatmapSuggestions.Find(guid);
+        var beatmap = context.BeatmapSuggestions.Include(p => p.Suggester).FirstOrDefault(p => p.Guid == guid);
 
         if (beatmap == null)
             return null;
@@ -72,7 +73,7 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         
         var config = scope.ServiceProvider.GetService<ConfigHelper>()!;
 
-        return context.BeatmapSuggestions.Select(i => GetDTOFromModel(i, context, config)).ToArray();
+        return context.BeatmapSuggestions.Include(p => p.Suggester).Select(i => GetDTOFromModel(i, context, config)).ToArray();
     }
 
     public static BeatmapSuggestionDTO GetDTOFromModel(BeatmapSuggestion suggestion, DataContext context,
