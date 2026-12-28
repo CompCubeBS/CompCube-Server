@@ -9,7 +9,6 @@
 
     <ItemGroup>
         <PackageReference Include="BeatSaverSharper" Version="3.4.5" />
-        <PackageReference Include="Facepunch.Steamworks" Version="2.3.3" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.14" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.15"/>
@@ -28,6 +27,7 @@
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
         <PackageReference Include="SkiaSharp" Version="4.155.0" />
         <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.155.0" />
+        <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2"/>
     </ItemGroup>
 

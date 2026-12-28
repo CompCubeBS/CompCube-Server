@@ -15,7 +15,7 @@ public class SteamUserAuthenticationService(UserData userData, SteamService stea
         
         logger.LogInformation("Steam authentication failed with result {authResult}", authResult);
 
-        if (authResult != AuthResponse.OK)
+        if (!authResult)
             return false;
 
         var steamUser = await steamService.GetProfile(context.UserId);

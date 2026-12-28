@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
+using System.Reflection.Metadata;
 using CompCube_Server.Config;
 using CompCube_Server.Interfaces;
 using CompCube_Server.Services.Auth;
+using CompCube.Models.CompCube_Models.Models.Auth;
 using Newtonsoft.Json.Linq;
 using Steamworks;
 
@@ -10,10 +12,13 @@ namespace CompCube_Server.Services;
 public class SteamService : IDisposable
 {
     private readonly ConfigHelper _config;
-    
+    private readonly ILogger<SteamService> _logger;
+
     private const uint BEATSABER_STEAM_APP_ID = 620980;
     
-    private readonly ConcurrentDictionary<ulong, TaskCompletionSource<AuthResponse>> _pendingAuthResponses = new();
+    private readonly ConcurrentDictionary<ulong, TaskCompletionSource<bool>> _pendingAuthResponses = new();
+    
+    private Callback<ValidateAuthTicketResponse_t> _validateTicketCallback;
 
     private readonly HttpClient _httpClient = new();
 
@@ -27,51 +32,55 @@ public class SteamService : IDisposable
         return SteamUser.FromJson(await response.Content.ReadAsStringAsync());
     }
     
-    public SteamService(ConfigHelper config)
+    public SteamService(ConfigHelper config, ILogger<SteamService> logger)
     {
         _config = config;
-        
-        var serverInit = new SteamServerInit()
-        {
-            ModDir = "CompCube",
-            GameDescription = "CompCube",
-            Secure = true,
-            GamePort = 27015,
-            QueryPort = 27016,
-            VersionString = "1.0.0.0",
-        };
+        _logger = logger;
 
-        var app = new AppId()
+        File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "steam_appid.txt"), BEATSABER_STEAM_APP_ID.ToString());
+
+        var initialized =
+            GameServer.Init(0, 27016, 27017, EServerMode.eServerModeAuthenticationAndSecure, "1.0.0.0");
+
+        if (!initialized)
         {
-            Value = BEATSABER_STEAM_APP_ID
-        };
+            logger.LogError("Failed to init Steam server");
+            return;
+        }
+
+        _logger.LogInformation("hi");
         
-        SteamServer.Init(app, serverInit);
+        _validateTicketCallback = Callback<ValidateAuthTicketResponse_t>.Create(HandleAuthTicketResponse);
         
-        SteamServer.LogOnAnonymous();
-        
-        SteamServer.OnValidateAuthTicketResponse += HandleAuthTicketResponse;
+        SteamGameServer.LogOnAnonymous();
 
         Task.Factory.StartNew(() =>
         {
-            SteamServer.RunCallbacks();
+            GameServer.RunCallbacks();
             Thread.Sleep(16);
         }, TaskCreationOptions.LongRunning);
     }
 
-    private void HandleAuthTicketResponse(SteamId steamId, SteamId ownerId, AuthResponse response)
+    private void HandleAuthTicketResponse(ValidateAuthTicketResponse_t validateAuthTicketResponseT)
     {
-        if (!_pendingAuthResponses.TryRemove(steamId, out var tcs))
+        if (!_pendingAuthResponses.TryRemove(validateAuthTicketResponseT.m_SteamID.m_SteamID, out var tcs))
             return;
+        
+        _logger.LogInformation("hello 2");
 
-        tcs.SetResult(response);
+        tcs.SetResult(validateAuthTicketResponseT.m_eAuthSessionResponse == EAuthSessionResponse.k_EAuthSessionResponseOK);
     }
 
-    public async Task<AuthResponse> IsUserAuthenticated(ulong steamId, byte[] ticket, CancellationToken ct)
+    public async Task<bool> IsUserAuthenticated(ulong steamId, byte[] ticket, CancellationToken ct)
     {
-        SteamServer.BeginAuthSession(ticket, steamId);
+        _logger.LogInformation("Checking if user authenticated");
+        
+        if (!SteamGameServer.BLoggedOn())
+            _logger.LogInformation("not logged on yet");
+        
+        SteamGameServer.BeginAuthSession(ticket, ticket.Length, new CSteamID(steamId));
 
-        if (!_pendingAuthResponses.TryAdd(steamId, new TaskCompletionSource<AuthResponse>()))
+        if (!_pendingAuthResponses.TryAdd(steamId, new TaskCompletionSource<bool>()))
             throw new Exception("User already present!");
 
         var result = await _pendingAuthResponses[steamId].Task.WaitAsync(ct);
@@ -79,9 +88,7 @@ public class SteamService : IDisposable
         return result;
     }
 
-    public void Dispose() => SteamServer.Shutdown();
-    
-    
+    public void Dispose() => SteamGameServer.LogOff();
 }
 
 public record SteamUser(ulong steamId, string username, string avatarUrl, string country)
