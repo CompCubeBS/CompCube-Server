@@ -229,7 +229,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         return new UserProfile(user.Guid, user.Username, user.PlatformId, user.AvatarUrl, country, user.Banned, GetFlairsFromModel(user.Flairs), GetCompetitiveInfoFromModel(stats, context));
     }
 
-    public UserProfile Upsert(ulong platformId, string username, string avatarUrl, string country, )
+    public UserProfile Upsert(ulong platformId, string username, string avatarUrl, string country)
     {
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -237,7 +237,7 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
         var user = context.Users
             .Include(i => i.Flairs)
             .Include(i => i.CompetetiveStatistics)
-            .SingleOrDefault(i => i.PlatformId == platformId);
+            .SingleOrDefault(i => i.PlatformId == platformId.ToString());
 
         if (user == null)
         {
