@@ -21,7 +21,7 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         context.BeatmapSuggestions.Add(new BeatmapSuggestion()
         {
             Guid = Guid.NewGuid().ToString(),
-            BeatmapHash = beatmapHash,
+            BeatmapKey = beatmapHash,
             BeatmapDifficulty = difficulty,
             BeatmapCategory = category,
             Suggester = suggester,
@@ -80,7 +80,7 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         new(
             suggestion.Guid,
             UserData.GetFullUserProfileFromModel(suggestion.Suggester, context, helper),
-            suggestion.BeatmapHash,
+            suggestion.BeatmapKey,
             suggestion.BeatmapDifficulty,
             suggestion.BeatmapCategory,
             suggestion.DateSuggested,

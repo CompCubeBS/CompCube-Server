@@ -12,7 +12,7 @@ public class BeatmapSuggestion
     
     public required User Suggester { get; set; }
     
-    public required string BeatmapHash { get; set; }
+    public required string BeatmapKey { get; set; }
     
     public required CCBeatmapData.DifficultyType BeatmapDifficulty { get; set; }
     
