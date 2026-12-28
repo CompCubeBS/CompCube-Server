@@ -41,8 +41,9 @@ public partial class ConnectionManager(
         var ticketStr = HttpContext.Request.Headers["Ticket"].FirstOrDefault();
         var platform = HttpContext.Request.Headers["Platform"].FirstOrDefault();
         var region = HttpContext.Request.Headers["CF-IPCountry"].FirstOrDefault();
+        var userName = HttpContext.Request.Headers["UserName"].FirstOrDefault();
 
-        if (ticketStr == null || userId == null || platform == null || !int.TryParse(platform, out var platformAsInt) || (platformAsInt != 0 && platformAsInt != 1))
+        if (ticketStr == null || userId == null || platform == null || !int.TryParse(platform, out var platformAsInt) || (platformAsInt != 0 && platformAsInt != 1) || userName == null)
         {
             await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Bad request!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
             await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
@@ -59,7 +60,7 @@ public partial class ConnectionManager(
             authenticator = oculusUserAuthenticationService;
 
         if (!await authenticator.AuthenticateUser(new AuthenticationContext(ticket, ulong.Parse(userId), platformEnum,
-                region ?? "", HttpContext.RequestAborted)))
+                region ?? "", userName, HttpContext.RequestAborted)))
         {
             await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Failed to authenticate!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
             await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
