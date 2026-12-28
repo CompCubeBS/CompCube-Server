@@ -141,6 +141,7 @@ public class Program
         services.AddSingleton<MatchData>();
         services.AddSingleton<ScoresData>();
         services.AddSingleton<PlayerReports>();
+        services.AddSingleton<SuggestionsData>();
         
         services.AddSingleton<ServerStatusManager>();
         

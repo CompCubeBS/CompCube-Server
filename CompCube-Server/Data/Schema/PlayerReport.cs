@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using CompCube_Server.Models.CompCube_Models.Models.Report;
 
 namespace CompCube_Server.Data.Schema;
 
@@ -33,12 +34,5 @@ public class PlayerReport
     
     public MatchInfo? AssociatedMatch { get; set; }
     
-    public required ReportActionStatus Status { get; set; }
-
-    public enum ReportActionStatus
-    {
-        ActionTaken,
-        NoActionTaken,
-        Unresolved
-    }
+    public required PlayerReportDTO.ReportActionStatus Status { get; set; }
 }

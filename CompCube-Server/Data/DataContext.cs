@@ -20,6 +20,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<PooledBeatmap> PooledBeatmaps => Set<PooledBeatmap>();
     public DbSet<MatchHand> MatchHands => Set<MatchHand>();
     public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
+    public DbSet<BeatmapSuggestion> BeatmapSuggestions => Set<BeatmapSuggestion>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -55,6 +56,16 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
             entity.HasOne(p => p.Target)
                 .WithOne()
                 .HasForeignKey<PlayerReport>(p => p.TargetGuid)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BeatmapSuggestion>(entity =>
+        {
+            entity.ToTable("beatmap_suggestions");
+
+            entity.HasOne(p => p.Suggester)
+                .WithMany()
+                .HasForeignKey(p => p.SuggesterGuid)
                 .OnDelete(DeleteBehavior.Cascade);
         });
         
