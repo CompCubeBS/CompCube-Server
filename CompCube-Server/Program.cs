@@ -152,6 +152,7 @@ public class Program
         services.AddSingleton<SteamService>();
 
         services.AddSingleton<SteamUserAuthenticationService>();
+        services.AddSingleton<OculusUserAuthenticationService>();
 
         services.AddSingleton<GameMatchFactory>();
         services.AddSingleton<ClientFactory>();

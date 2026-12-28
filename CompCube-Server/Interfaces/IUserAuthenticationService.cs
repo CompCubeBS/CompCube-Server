@@ -5,12 +5,14 @@ public interface IUserAuthenticationService
     public Task<bool> AuthenticateUser(AuthenticationContext context);
 }
 
-public class AuthenticationContext(byte[] ticket, ulong userId, AuthenticationContext.AuthenticationProvider provider, CancellationToken token)
+public class AuthenticationContext(byte[] ticket, ulong userId, AuthenticationContext.AuthenticationProvider provider, string userCountry, CancellationToken token)
 {
     public byte[] Ticket { get; } = ticket;
     public ulong UserId { get; } = userId;
     public AuthenticationProvider AuthProvider { get; } = provider;
     public CancellationToken CancellationToken { get; } = token;
+    
+    public string UserCountry { get; } = userCountry;
 
     public enum AuthenticationProvider
     {
