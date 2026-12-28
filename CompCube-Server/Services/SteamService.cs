@@ -37,7 +37,7 @@ public class SteamService : IDisposable
             GameDescription = "CompCube",
             Secure = true,
             GamePort = 27015,
-            QueryPort = 0,
+            QueryPort = 27016,
             VersionString = "1.0.0.0",
         };
 
