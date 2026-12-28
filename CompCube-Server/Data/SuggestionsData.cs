@@ -7,7 +7,7 @@ namespace CompCube_Server.Data;
 
 public class SuggestionsData(IServiceScopeFactory scopeFactory)
 {
-    public bool PostSuggestion(string beatmapHash, CCBeatmapData.DifficultyType difficulty,
+    public bool PostSuggestion(string key, CCBeatmapData.DifficultyType difficulty,
         CCBeatmapData.Category category, UserProfileFull suggesterProfile)
     {
         using var scope = scopeFactory.CreateScope();
@@ -21,7 +21,7 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         context.BeatmapSuggestions.Add(new BeatmapSuggestion()
         {
             Guid = Guid.NewGuid().ToString(),
-            BeatmapKey = beatmapHash,
+            BeatmapKey = key,
             BeatmapDifficulty = difficulty,
             BeatmapCategory = category,
             Suggester = suggester,
@@ -88,11 +88,11 @@ public class SuggestionsData(IServiceScopeFactory scopeFactory)
         );
 }
 
-public class BeatmapSuggestionDTO(string guid, UserProfileFull suggester, string hash, CCBeatmapData.DifficultyType difficulty, CCBeatmapData.Category category, DateTimeOffset dateSuggested, bool wasUsed)
+public class BeatmapSuggestionDTO(string guid, UserProfileFull suggester, string key, CCBeatmapData.DifficultyType difficulty, CCBeatmapData.Category category, DateTimeOffset dateSuggested, bool wasUsed)
 {
     public string Guid { get; } = guid;
     public UserProfileFull Suggester { get; } = suggester;
-    public string Hash { get; } = hash;
+    public string Key { get; } = key;
     public CCBeatmapData.DifficultyType DifficultyType { get; } = difficulty;
     public CCBeatmapData.Category Category { get; } = category;
     public DateTimeOffset DateSuggested { get; } = dateSuggested;
