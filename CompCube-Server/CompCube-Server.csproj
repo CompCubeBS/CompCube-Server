@@ -9,6 +9,7 @@
 
     <ItemGroup>
         <PackageReference Include="BeatSaverSharper" Version="3.4.5" />
+        <PackageReference Include="Facepunch.Steamworks" Version="2.3.3" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.14" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.15"/>
@@ -34,6 +35,10 @@
       <Reference Include="System.Net.Primitives">
         <HintPath>..\..\..\.dotnet\packs\Microsoft.NETCore.App.Ref\8.0.13\ref\net8.0\System.Net.Primitives.dll</HintPath>
       </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Api\Services\" />
     </ItemGroup>
 
 </Project>

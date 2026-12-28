@@ -1,16 +1,14 @@
-﻿using System.Buffers.Text;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Web;
 using CompCube_Server.Config;
 using CompCube_Server.Models.CompCube_Models.Models.Auth.BeatKhana;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.WebUtilities;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace CompCube_Server.Api.BeatSaver;
+namespace CompCube_Server.Services;
 
 public class BeatKhanaService(ConfigHelper config, ILogger<BeatKhanaService> logger)
 {

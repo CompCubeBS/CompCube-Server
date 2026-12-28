@@ -41,4 +41,6 @@ public class ConfigHelper(IConfiguration config)
     public string[] WhitelistedIds => config.GetSection("Whitelist").GetSection("AllowedIds").Get<string[]>() ?? [];
     
     public int TimeoutTime => config.GetSection("Gameplay").GetValue("TimeoutTime", 10);
+    
+    public string SteamWebApiKey => config.GetSection("Auth").GetValue<string>("SteamWebApiKey") ?? throw new Exception("Could not get SteamWebApiKey from config!");
 }

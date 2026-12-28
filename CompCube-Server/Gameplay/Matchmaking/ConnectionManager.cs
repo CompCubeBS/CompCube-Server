@@ -1,9 +1,10 @@
 ﻿using System.Net.WebSockets;
 using CompCube_Models.Models.Packets.ServerPackets;
-using CompCube_Server.Api.BeatSaver;
 using CompCube_Server.Config;
 using CompCube_Server.Data;
 using CompCube_Server.Interfaces;
+using CompCube_Server.Services;
+using CompCube_Server.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,13 +18,13 @@ public partial class ConnectionManager(
     ClientFactory clientFactory,
     TimeoutManager timeoutManager,
     ConfigHelper config,
-    BeatKhanaService beatKhanaService)
+    SteamUserAuthenticationService steamUserAuthenticationService,
+    OculusUserAuthenticationService oculusUserAuthenticationService)
     : ControllerBase
 {
     private readonly List<IConnectedClient> _connectedClients = [];
 
     [Route("queue/{queueName}")]
-    [Authorize]
     public async Task HandleWebSocket(string queueName)
     {
         if (!HttpContext.WebSockets.IsWebSocketRequest)
@@ -32,18 +33,39 @@ public partial class ConnectionManager(
             return;
         }
         
+        
+        
         var websocket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        
+        var userId = HttpContext.Request.Headers["UserId"].FirstOrDefault();
+        var ticketStr = HttpContext.Request.Headers["Ticket"].FirstOrDefault();
+        var platform = HttpContext.Request.Headers["Platform"].FirstOrDefault();
+        var region = HttpContext.Request.Headers["CF-IPCountry"].FirstOrDefault();
+        var userName = HttpContext.Request.Headers["UserName"].FirstOrDefault();
 
-        if (User.Identity is not { IsAuthenticated: true })
+        if (ticketStr == null || userId == null || platform == null || !int.TryParse(platform, out var platformAsInt) || (platformAsInt != 0 && platformAsInt != 1) || userName == null)
         {
-            HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Bad request!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
+            await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
             return;
         }
+        
+        var ticket = Convert.FromBase64String(ticketStr);
 
-        var user = userData.UpsertFromBeatKhanaToken(User);
+        var platformEnum = (AuthenticationContext.AuthenticationProvider) platformAsInt;
 
-        var userId = user.PlatformId;
-        var username = user.UserName;
+        IUserAuthenticationService authenticator = steamUserAuthenticationService;
+
+        if (platformEnum == AuthenticationContext.AuthenticationProvider.Oculus)
+            authenticator = oculusUserAuthenticationService;
+
+        if (!await authenticator.AuthenticateUser(new AuthenticationContext(ticket, ulong.Parse(userId), platformEnum,
+                region ?? "", userName, HttpContext.RequestAborted)))
+        {
+            await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Failed to authenticate!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
+            await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            return;
+        }
         
         if (_connectedClients.Any(i => i.UserProfile.PlatformId == userId))
         {
@@ -96,7 +118,7 @@ public partial class ConnectionManager(
         
         queue.AddClientToPool(connectedClient);
         
-        LogUsernameUseridJoinedQueueQueue(logger, username, userId, queue);
+        LogUsernameUseridJoinedQueueQueue(logger, userInfo.UserName, userId, queue);
         
         await tcs.Task;
     }
