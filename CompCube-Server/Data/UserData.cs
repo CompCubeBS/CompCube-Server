@@ -1,10 +1,12 @@
 using System.Security.Claims;
+using BeatSaverSharp.Models;
 using CompCube_Models.Models.ClientData;
 using CompCube_Server.Config;
 using CompCube_Server.Data.Schema;
 using CompCube_Server.Models.CompCube_Models.Models.Auth.BeatKhana;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using User = CompCube_Server.Data.Schema.User;
 
 namespace CompCube_Server.Data;
 
@@ -226,6 +228,63 @@ public class UserData(IServiceScopeFactory scopeFactory, ConfigHelper configHelp
 
         return new UserProfile(user.Guid, user.Username, user.PlatformId, user.AvatarUrl, country, user.Banned, GetFlairsFromModel(user.Flairs), GetCompetitiveInfoFromModel(stats, context));
     }
+
+    public UserProfile Upsert(ulong platformId, string username, string avatarUrl, string country, )
+    {
+        using var scope = scopeFactory.CreateScope();
+        using var context = scope.ServiceProvider.GetService<DataContext>()!;
+        
+        var user = context.Users
+            .Include(i => i.Flairs)
+            .Include(i => i.CompetetiveStatistics)
+            .SingleOrDefault(i => i.PlatformId == platformId);
+
+        if (user == null)
+        {
+            user = new User
+            {
+                Guid = Guid.NewGuid().ToString(),
+                PlatformId = platformId.ToString(),
+                Username = username,
+                AvatarUrl = $"https://cdn.scoresaber.com/avatars/{platformId}.jpg",
+                Banned = false,
+                Country = "",
+                Permissions = [],
+                Created = DateTimeOffset.UtcNow,
+                Updated = DateTimeOffset.UtcNow,
+                LastPlayed = null
+            };
+
+            context.Users.Add(user);
+        }
+        else
+        {
+            user.Username = username;
+        }
+        
+        context.SaveChanges();
+
+        var stats = CreateOrGetCompetitiveStatistics(user, context);
+
+        user = context.Users
+            .Include(i => i.Flairs)
+            .Include(i => i.CompetetiveStatistics)
+            .Single(i =>
+                i.CompetetiveStatistics.Any(j => j.Season == configHelper.Season) && i.PlatformId == platformId.ToString());
+        
+        return GetUserProfileFromModel(user, context, configHelper.Season);
+    }
+    
+    private static UserProfile GetUserProfileFromModel(User user, DataContext context, int season) => 
+        new UserProfile(
+            user.Guid, 
+            user.Username, 
+            user.PlatformId, 
+            user.AvatarUrl, 
+            user.Country, 
+            user.Banned, 
+            GetFlairsFromModel(user.Flairs),
+            GetCompetitiveInfoFromModel(user.CompetetiveStatistics.Single(i => i.Season == season), context));
 
     public UserProfile UpsertPluginAccount(string platformId, string username)
     {
