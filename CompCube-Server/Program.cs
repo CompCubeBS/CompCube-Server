@@ -8,6 +8,7 @@ using CompCube_Server.Gameplay.Matchmaking;
 using CompCube_Server.Interfaces;
 using CompCube_Server.Networking.ServerStatus;
 using CompCube_Server.Services;
+using CompCube_Server.Services.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -147,6 +148,10 @@ public class Program
         
         services.AddSingleton<ConnectionManager>();
         services.AddSingleton<TimeoutManager>();
+        
+        services.AddSingleton<SteamService>();
+
+        services.AddSingleton<IUserAuthenticationService, SteamUserAuthenticationService>();
 
         services.AddSingleton<GameMatchFactory>();
         services.AddSingleton<ClientFactory>();
