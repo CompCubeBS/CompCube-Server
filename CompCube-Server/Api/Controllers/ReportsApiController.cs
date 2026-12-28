@@ -39,8 +39,8 @@ public class ReportsApiController(PlayerReports reports, UserData userData) : Co
 
         var report = reports.ResolveReport(guid,
             resolution is "actionTaken"
-                ? PlayerReport.ReportActionStatus.ActionTaken
-                : PlayerReport.ReportActionStatus.NoActionTaken);
+                ? PlayerReportDTO.ReportActionStatus.ActionTaken
+                : PlayerReportDTO.ReportActionStatus.NoActionTaken);
 
         if (report == null)
             return NotFound();

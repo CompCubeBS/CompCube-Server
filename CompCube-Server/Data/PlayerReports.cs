@@ -33,7 +33,7 @@ public class PlayerReports(IServiceScopeFactory scopeFactory)
             Timestamp = DateTimeOffset.UtcNow,
             Reason = reason,
             AssociatedMatchGuid = associatedMatchGuid,
-            Status = PlayerReport.ReportActionStatus.Unresolved,
+            Status = PlayerReportDTO.ReportActionStatus.Unresolved,
             Reporter = reporter,
             Target = target,
             Source = source
@@ -58,7 +58,7 @@ public class PlayerReports(IServiceScopeFactory scopeFactory)
         return ConvertFromModel(report);
     }
 
-    public PlayerReportDTO? ResolveReport(string guid, PlayerReport.ReportActionStatus reportActionStatus)
+    public PlayerReportDTO? ResolveReport(string guid, PlayerReportDTO.ReportActionStatus reportActionStatus)
     {
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
@@ -79,7 +79,7 @@ public class PlayerReports(IServiceScopeFactory scopeFactory)
         using var scope = scopeFactory.CreateScope();
         using var context = scope.ServiceProvider.GetService<DataContext>()!;
         
-        return context.PlayerReports.Where(i => i.Status == PlayerReport.ReportActionStatus.Unresolved).AsEnumerable().Select(ConvertFromModel).ToArray();
+        return context.PlayerReports.Where(i => i.Status == PlayerReportDTO.ReportActionStatus.Unresolved).AsEnumerable().Select(ConvertFromModel).ToArray();
     }
 
     public static PlayerReportDTO ConvertFromModel(PlayerReport report) => 
