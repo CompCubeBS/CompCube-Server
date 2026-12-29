@@ -20,7 +20,8 @@ public class DummyConnectedClient : IConnectedClient
 
     public bool IsConnectionAlive => true;
     public UserProfile UserProfile => _userInfo ?? throw new Exception("Debug client accessed before initialization!");
-    
+    public AuthenticationContext.AuthenticationProvider Platform => AuthenticationContext.AuthenticationProvider.Oculus;
+
     private UserProfile? _userInfo;
     
     private List<CCBeatmapData> _picks = [];

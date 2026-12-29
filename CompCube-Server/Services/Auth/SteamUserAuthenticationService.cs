@@ -13,7 +13,8 @@ public class SteamUserAuthenticationService(UserData userData, SteamService stea
     {
         var authResult = await steamService.IsUserAuthenticated(context.UserId, context.Ticket, context.CancellationToken);
         
-        logger.LogInformation("Steam authentication failed with result {authResult}", authResult);
+        if (!authResult)
+            logger.LogInformation("Steam authentication failed with result {authResult}", authResult);
 
         if (!authResult)
             return false;
@@ -27,4 +28,6 @@ public class SteamUserAuthenticationService(UserData userData, SteamService stea
         
         return true;
     }
+    
+    public void InvalidateUserAuthentication(ulong userId) => steamService.CancelAuthTicket(userId);
 }

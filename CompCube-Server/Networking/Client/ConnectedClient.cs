@@ -28,13 +28,16 @@ public class ConnectedClient(ILogger<ConnectedClient> logger) : IConnectedClient
     public UserProfile UserProfile => _userStatistics ?? throw new Exception("Client accessed before initialization!");
 
     private bool _isDisconnected = false;
+    
+    public AuthenticationContext.AuthenticationProvider Platform { get; private set; }
 
-    public void Init(WebSocket socket, UserProfile userInfo, TaskCompletionSource socketFinishedTcs, CancellationToken token)
+    public void Init(WebSocket socket, UserProfile userInfo, AuthenticationContext.AuthenticationProvider platform, TaskCompletionSource socketFinishedTcs, CancellationToken token)
     {
         _client = socket;
         _userStatistics = userInfo;
         _socketFinishedTcs = socketFinishedTcs;
         _token = token;
+        Platform = platform;
         
         Task.Factory.StartNew(ListenToClient, TaskCreationOptions.LongRunning);
     }
