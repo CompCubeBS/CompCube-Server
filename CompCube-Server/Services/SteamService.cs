@@ -66,16 +66,12 @@ public class SteamService : IDisposable
     {
         if (!_pendingAuthResponses.TryRemove(validateAuthTicketResponseT.m_SteamID.m_SteamID, out var tcs))
             return;
-        
-        _logger.LogInformation("hello 2");
 
         tcs.SetResult(validateAuthTicketResponseT.m_eAuthSessionResponse == EAuthSessionResponse.k_EAuthSessionResponseOK);
     }
 
     public async Task<bool> IsUserAuthenticated(ulong steamId, byte[] ticket, CancellationToken ct)
     {
-        _logger.LogInformation("Checking if user authenticated");
-        
         if (!SteamGameServer.BLoggedOn())
             _logger.LogInformation("not logged on yet");
         
