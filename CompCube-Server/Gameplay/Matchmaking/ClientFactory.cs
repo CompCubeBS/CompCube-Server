@@ -8,11 +8,11 @@ namespace CompCube_Server.Gameplay.Matchmaking;
 
 public class ClientFactory(UserData userData, IServiceProvider services)
 {
-    public IConnectedClient Create(UserProfile userInfo, WebSocket socket, TaskCompletionSource finishedTask, CancellationToken cancellationToken)
+    public IConnectedClient Create(UserProfile userInfo, WebSocket socket, AuthenticationContext.AuthenticationProvider platform, TaskCompletionSource finishedTask, CancellationToken cancellationToken)
     {
         var client = ActivatorUtilities.CreateInstance<ConnectedClient>(services);
         
-        client.Init(socket, userInfo, finishedTask, cancellationToken);
+        client.Init(socket, userInfo, platform, finishedTask, cancellationToken);
         return client;
     }
 

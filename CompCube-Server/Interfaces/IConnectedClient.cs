@@ -20,6 +20,8 @@ public interface IConnectedClient : IDisposable
 
     public UserProfile UserProfile { get; }
 
+    public AuthenticationContext.AuthenticationProvider Platform { get; }
+
     public Task SendPacket(ServerPacket packet);
 
     public Task Disconnect();

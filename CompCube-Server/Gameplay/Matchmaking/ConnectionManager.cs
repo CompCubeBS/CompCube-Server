@@ -64,6 +64,7 @@ public partial class ConnectionManager(
         {
             await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("Failed to authenticate!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
             await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            steamUserAuthenticationService.InvalidateUserAuthentication(ulong.Parse(userId));
             return;
         }
         
@@ -71,6 +72,7 @@ public partial class ConnectionManager(
         {
             await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("You are logged in from another location!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
             await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            steamUserAuthenticationService.InvalidateUserAuthentication(ulong.Parse(userId));
             return;
         }
         
@@ -82,10 +84,12 @@ public partial class ConnectionManager(
         {
             await websocket.SendAsync(new ArraySegment<byte>(new AbruptDisconnectionPacket("UserData does not exist!").SerializeToBytes()), WebSocketMessageType.Text, true, CancellationToken.None);
             await websocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", CancellationToken.None);
+            steamUserAuthenticationService.InvalidateUserAuthentication(ulong.Parse(userId));
             return;
         }
 
-        var connectedClient = clientFactory.Create(userInfo, websocket, tcs, HttpContext.RequestAborted);
+        var connectedClient = clientFactory.Create(userInfo, websocket, platformEnum, tcs, HttpContext.RequestAborted);
+        connectedClient.OnDisconnected += OnDisconnected;
         
         if (userInfo.Banned)
         {
@@ -114,7 +118,6 @@ public partial class ConnectionManager(
         }
         
         _connectedClients.Add(connectedClient);
-        connectedClient.OnDisconnected += OnDisconnected;
         
         queue.AddClientToPool(connectedClient);
         
@@ -129,6 +132,9 @@ public partial class ConnectionManager(
         
         _connectedClients.Remove(client);
         LogUserinfousernameUserinfouseridDisconnected(logger, client.UserProfile.UserName, client.UserProfile.PlatformId);
+        
+        if (client.Platform == AuthenticationContext.AuthenticationProvider.Steam)
+            steamUserAuthenticationService.InvalidateUserAuthentication(ulong.Parse(client.UserProfile.PlatformId));
     }
 
     [LoggerMessage(LogLevel.Information, "{userName} ({userId}) joined queue {queue}")]
