@@ -47,17 +47,18 @@ public class SteamService : IDisposable
             logger.LogError("Failed to init Steam server");
             return;
         }
-
-        _logger.LogInformation("hi");
         
-        _validateTicketCallback = Callback<ValidateAuthTicketResponse_t>.Create(HandleAuthTicketResponse);
+        _validateTicketCallback = Callback<ValidateAuthTicketResponse_t>.CreateGameServer(HandleAuthTicketResponse);
         
         SteamGameServer.LogOnAnonymous();
 
         Task.Factory.StartNew(() =>
         {
-            GameServer.RunCallbacks();
-            Thread.Sleep(16);
+            while (true)
+            {
+                GameServer.RunCallbacks();
+                Thread.Sleep(16);
+            }
         }, TaskCreationOptions.LongRunning);
     }
 
