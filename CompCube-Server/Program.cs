@@ -48,13 +48,15 @@ public class Program
         if (_useDiscordIntegration)
             builder.Services.AddDiscordGateway(options => options.Intents = GatewayIntents.All).AddApplicationCommands().AddComponentInteractions<ButtonInteraction, ButtonInteractionContext>().AddComponentInteractions<ModalInteraction, ModalInteractionContext>().AddGatewayHandlers(typeof(Program).Assembly);
 
-        builder.Services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = "BeatKhanaTokenScheme";
-            options.DefaultChallengeScheme = "BeatKhanaTokenScheme";
-        }).AddScheme<AuthenticationSchemeOptions, TokenHandler>("BeatKhanaTokenScheme",
-            options =>
+        builder.Services.AddAuthentication()
+            .AddCookie("SteamTemp", options =>
             {
+                options.Cookie.Name = "SteamTemp";
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+            })
+            .AddSteam(options =>
+            {
+                options.SignInScheme = "SteamTemp";
             });
         
         builder.Services.AddAuthorizationBuilder()
