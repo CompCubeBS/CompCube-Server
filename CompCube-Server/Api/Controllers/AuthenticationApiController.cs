@@ -1,12 +1,17 @@
-﻿using System.Text;
+﻿using System.Net;
+using System.Security.Claims;
+using System.Text;
 using System.Web;
 using CompCube_Server.Config;
 using CompCube_Server.Data;
 using CompCube_Server.Data.Schema;
+using CompCube_Server.Interfaces;
 using CompCube_Server.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace CompCube_Server.Api.Controllers;
 
@@ -19,145 +24,97 @@ public class AuthenticationApiController(
     ConfigHelper config) : ControllerBase
 {
     private static readonly Random Random = new();
-    
-    [Route("/oauth/login")]
+
+    [Route("/oauth/login/steam")]
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     [AllowAnonymous]
-    public IActionResult Login(string returnTo, string mode)
+    public IResult Login(string returnTo) => Results.Challenge(new AuthenticationProperties
     {
-        try
-        {
-            var bytes = new byte[32];
-
-            Random.NextBytes(bytes);
-
-            var state = WebEncoders.Base64UrlEncode(bytes);
-
-            returnTo = returnTo.StartsWith('/') &&
-                       !returnTo.StartsWith("//")
-                ? returnTo
-                : "/";
-            
-            var responseMode = mode == "json" ? AuthState.ResponseModeType.Json : AuthState.ResponseModeType.Redirect;
-            
-            authData.AddOAuthState(state, returnTo, responseMode);
-            
-            return Redirect(beatKhanaService.AuthorizationUrl(state));
-        }
-        catch(Exception ex)
-        {
-            logger.LogError(ex, "Failed to start BeatKhana Login");
-            return StatusCode(StatusCodes.Status503ServiceUnavailable);
-        }
-    }
-
+        RedirectUri = "/oauth/login/steam/callback?returnTo=" + returnTo,
+    }, ["Steam"]);
+    
+    [Route("/oauth/login/steam/callback")]
     [HttpGet]
-    [Route("/oauth/callback")]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [AllowAnonymous]
-    public async Task<IActionResult> Callback(string code, string state)
+    public async Task<IActionResult> Callback(string returnTo)
     {
-        var saved = authData.ConsumeOAuthState(state);
+        var result = await HttpContext.AuthenticateAsync("SteamTemp");
+
+        if (!result.Succeeded)
+            return Unauthorized();
+
+        var id = result.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         
-        if (saved == null)
-            return BadRequest("INVALID_STATE");
+        if (id == null)
+            return BadRequest();
 
-        try
+        var steamId = ulong.Parse(id.Split('/').Last());
+
+        await HttpContext.SignOutAsync("SteamTemp");
+
+        var token = CreateNewToken();
+        var refreshToken = CreateNewToken();
+        
+        authData.AddAuthToken(token, steamId, AuthenticationContext.AuthenticationProvider.Steam, returnTo);
+        
+        authData.AddRefreshToken(refreshToken, steamId);
+        
+        Response.Cookies.Append("cc_auth_token", token, new CookieOptions()
         {
-            var token = await beatKhanaService.ExchangeCode(code);
-            var claims = await beatKhanaService.VerifyAccessToken(token.AccessToken);
-            var account = userData.UpsertFromBeatKhanaToken(claims);
-
-            if (saved.ResponseMode == AuthState.ResponseModeType.Json)
-                return Ok(new
-                {
-                    token, account
-                });
-
-            var secure = config.BeatKhanaCallbackUrl.StartsWith("https://");
-            
-            // TODO: remove this
-            // this is bad. this is for debugging. dont keep this in.
-            logger.LogInformation(token.AccessToken);
-
-            Response.Cookies.Append("cc_auth_token", token.AccessToken, new CookieOptions()
-            {
-                HttpOnly = true,
-                Secure = secure,
-                SameSite = SameSiteMode.Lax,
-                MaxAge = TimeSpan.FromSeconds(token.ExpiresIn),
-                Path = "/",
-                Domain = config.AuthCookieDomain
-            });
-
-            Response.Cookies.Append("cc_refresh_token", token.RefreshToken, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = secure,
-                SameSite = SameSiteMode.Lax,
-                MaxAge = TimeSpan.FromDays(365),
-                Path = "/",
-                Domain = config.AuthCookieDomain
-            });
-
-            var redirect = new UriBuilder(new Uri(new Uri(config.WebsiteUrl), saved.ReturnTo));
-
-            if (account.Banned)
-            {
-                var query = HttpUtility.ParseQueryString(redirect.Query);
-                query["linkRequired"] = "true";
-
-                redirect.Query = query.ToString();
-            }
-
-            return Redirect(redirect.ToString());
-        }
-        catch (Exception ex)
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            MaxAge = TimeSpan.FromMinutes(15),
+            Domain = config.AuthCookieDomain
+        });
+        
+        Response.Cookies.Append("cc_refresh_token", refreshToken, new CookieOptions()
         {
-            logger.LogError(ex, "Failed to create BeatKhana callback");
-
-            if (saved.ResponseMode == AuthState.ResponseModeType.Json)
-                return StatusCode(StatusCodes.Status503ServiceUnavailable);
-            
-            var redirect = new UriBuilder(new Uri(new Uri(config.WebsiteUrl), "/auth/error"));
-
-            var query = HttpUtility.ParseQueryString(redirect.Query);
-            query["reason"] = "beatkhana_unavailable";
-
-            redirect.Query = query.ToString();
-                
-            return Redirect(redirect.ToString());
-        }
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax,
+            MaxAge = TimeSpan.FromDays(365),
+            Path = "/",
+            Domain = config.AuthCookieDomain
+        });
+        
+        var redirect = new UriBuilder(new Uri(new Uri(config.WebsiteUrl), returnTo));
+        
+        return Redirect(redirect.ToString());
     }
 
     [HttpGet]
     [Route("/oauth/refresh")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Refresh()
     {
-        if (!Request.Headers.TryGetValue("Authorization", out var headerValues))
+        if (!Request.Cookies.TryGetValue("cc_auth_token", out var token))
             return Unauthorized();
         
-        var header = headerValues.ToString();
+        if (!authData.ConsumeRefreshToken(token, out var platformId))
+            return Unauthorized();
+        
+        var newToken = CreateNewToken();
+        
+        authData.AddRefreshToken(newToken, platformId);
 
-        if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-            return StatusCode(StatusCodes.Status401Unauthorized);
-            
-        var refreshToken = header[7..].Trim();
-
-        try
+        HttpContext.Response.Cookies.Append("cc_refresh_token", newToken, new CookieOptions()
         {
-            return Ok(await beatKhanaService.Refresh(refreshToken));
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to refresh token");
-            return StatusCode(StatusCodes.Status500InternalServerError);
-        }
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            MaxAge = TimeSpan.FromDays(365),
+            Domain = config.AuthCookieDomain
+        });
+        
+        return Ok();
     }
-
+    
     [HttpPost]
     [Route("/oauth/logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -167,4 +124,12 @@ public class AuthenticationApiController(
         Response.Cookies.Delete("cc_refresh_token");
         return NoContent();
     }
+
+    private string CreateNewToken()
+    {
+        var bytes = new byte[32];
+        Random.NextBytes(bytes);
+        return WebEncoders.Base64UrlEncode(bytes);
+    }
+    
 }
