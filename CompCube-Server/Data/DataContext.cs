@@ -16,7 +16,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<User> Users => Set<User>();
     public DbSet<Score> Scores => Set<Score>();
     public DbSet<UserFlair> UserFlairs => Set<UserFlair>();
-    public DbSet<AuthState> AuthStates => Set<AuthState>();
+    public DbSet<Authentication> AuthStates => Set<Authentication>();
     public DbSet<PooledBeatmap> PooledBeatmaps => Set<PooledBeatmap>();
     public DbSet<MatchHand> MatchHands => Set<MatchHand>();
     public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
@@ -69,7 +69,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
                 .OnDelete(DeleteBehavior.Cascade);
         });
         
-        modelBuilder.Entity<AuthState>(entity =>
+        modelBuilder.Entity<Authentication>(entity =>
         {
             entity.ToTable("oauth_states");
         });
