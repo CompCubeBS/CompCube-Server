@@ -22,6 +22,7 @@ public class AuthData(IServiceScopeFactory scopeService, UserData userData, ILog
                 ReturnTo = returnTo,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(10),
                 CreatedAt = DateTime.UtcNow,
+                ConsumedAt = DateTime.UtcNow,
                 PlatformId = platformId,
                 Platform = platform
             };
@@ -74,7 +75,7 @@ public class AuthData(IServiceScopeFactory scopeService, UserData userData, ILog
         return true;
     }
 
-public AuthenticationToken? ConsumeOAuthState(string state)
+    public AuthenticationToken? ConsumeOAuthState(string state)
     {
         using var scope = scopeService.CreateScope();
         var context = scope.ServiceProvider.GetService<DataContext>()!;
